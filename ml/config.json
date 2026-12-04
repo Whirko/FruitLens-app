@@ -1,0 +1,7 @@
+{
+  "weights": "models/yolov8s-oiv7.pt",
+  "confidence": 0.25,
+  "nms_iou": 0.70,
+  "imgsz": 640,
+  "device": "cpu"
+}

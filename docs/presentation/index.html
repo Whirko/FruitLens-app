@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FruitLens · Защита проекта</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#172e24;--quiet:#4e6256;--green:#21533c;--paper:#fbfcf8;--mint:#dcebd4}
+body{margin:0;background:#203129;color:var(--ink);font-family:Arial,"Liberation Sans",sans-serif}
+#deck{position:fixed;top:50%;left:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+section{position:relative;width:1280px;height:720px;display:none;background:var(--paper);overflow:hidden;padding:70px 78px 67px}
+section.current{display:block}
+h1,h2,h3,p,figure,dl,dd{margin:0}h1{font-size:112px;letter-spacing:-7px;line-height:1}
+h2{font-size:52px;line-height:1.04;letter-spacing:-2.2px;font-weight:650}h3{font-size:30px;line-height:1.15;letter-spacing:-.7px}p,dd{font-size:25px;line-height:1.37}
+.sub{margin:16px 0 32px;color:var(--quiet);font-size:26px}small,figcaption{font-size:18px;color:var(--quiet);line-height:1.4}
+footer{position:absolute;bottom:32px;left:78px;right:78px;display:flex;align-items:center;gap:14px;color:var(--quiet);font-size:17px}
+footer img{width:24px}footer b{font-weight:500; margin-left:auto}.cover{background:var(--green);color:white;padding:76px 70px}
+.cover .top{font-size:24px;color:#dcf2ce;display:flex;align-items:center;gap:16px}.top img{width:52px}
+.cover h1{margin-top:124px}.cover p{font-size:34px;max-width:530px;line-height:1.24;margin-top:24px}
+.cover .art{position:absolute;right:0;top:0;width:520px;height:720px;background:#dcebc8;display:grid;place-items:center}
+.cover .art img{width:410px;max-height:620px;object-fit:contain; transform:rotate(8deg)}
+.cover time{position:absolute;bottom:62px;font-size:21px;color:#dcf2ce}
+.demo-layout{display:grid;grid-template-columns:715px 1fr;gap:46px;align-items:center}
+.demo-layout figure{min-width:0}.demo-layout img{width:100%;height:371px;object-fit:contain;object-position:center;background:white;border:1px solid #d5dfd4;border-radius:8px}.demo-layout figcaption{margin-top:8px}
+.demo-layout h3,.step h3{margin-bottom:10px}.demo-layout .step + .step{margin-top:32px}
+.pair{display:grid;grid-template-columns:1.05fr 1fr;gap:90px;align-items:start}
+.calc{background:var(--mint);padding:36px 36px 32px}.calc .amount{font-size:77px;line-height:1.08;letter-spacing:-4px;margin:12px 0 7px}.calc small{font-size:23px}.calc th,.calc td{padding-top:8px;padding-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:23px}th,td{text-align:right;border-bottom:1px solid #c8d6c9;padding:16px 8px}td:first-child,th:first-child{text-align:left;padding-left:0}th{font-size:20px;font-weight:500;color:var(--quiet)}.pair .detail{padding-top:8px}.detail h3{margin:0 0 10px}.detail p + h3{margin-top:35px}
+.stack{display:grid;grid-template-columns:270px 1fr;border-top:1px solid #bdcfc0;align-items:baseline;padding:22px 0}.stack p{font-size:25px}.stack b{font-size:30px;letter-spacing:-1px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px}.result-grid h3{margin-bottom:14px}.result-grid p{margin:22px 0}.metrics td{padding-top:11px;padding-bottom:11px}
+nav{position:fixed;bottom:6px;right:8px;background:#183628;border-radius:6px;display:flex;gap:2px;opacity:.82}nav button{font:18px Arial;border:0;border-radius:4px;background:transparent;color:#fff;padding:6px 12px;cursor:pointer}nav button:focus-visible{outline:2px solid #facc63}
+@page{size:1280px 720px;margin:0}@media print{body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}#deck{position:static;transform:none;width:auto;height:auto}section,section.current{display:block;break-after:page}section:last-child{break-after:auto}nav{display:none}}
+</style></head>
+<body><main id="deck">
+<section class="cover current" aria-label="Титульный слайд">
+<div class="top"><img src="../../frontend/public/fruitlens.svg" alt="">Хакатон «Еда и напитки»</div>
+<h1>FruitLens</h1><p>Дневник питания с локальным распознаванием фруктов</p><time datetime="2026-12-04">Декабрь 2026</time>
+<div class="art"><img src="pear.webp" alt="Ботаническая иллюстрация груши"></div>
+</section>
+<section>
+<h2>Какие фрукты попали в кадр?</h2><p class="sub">Сканер помогает человеку, который ведёт дневник перекусов.</p>
+<div class="demo-layout"><figure><img src="scanner.png" alt="Сканер FruitLens с результатом на публичной фотографии банана"><figcaption>Результат на публичном демонстрационном кадре.</figcaption></figure>
+<div><div class="step"><h3>Проверить рамки</h3><p>На снимке видны класс и уверенность каждого объекта. Рядом приведён счёт по четырём видам фруктов.</p></div><div class="step"><h3>Сохранить отобранное</h3><p>Пользователь выбирает дату. Историю можно открыть после перезапуска и выгрузить в CSV или JSON.</p></div></div></div>
+</section>
+<section>
+<h2>Сколько фруктов человек съел?</h2><p class="sub">В дневнике пользователь указывает массу съедобной части каждого вида.</p>
+<div class="pair" style="grid-template-columns:460px 1fr;gap:85px;align-items:center">
+<figure><img src="portion.png" alt="Ввод 50 г яблока и 200 г банана в приложении FruitLens" style="width:430px;display:block;margin:auto"></figure>
+<div><div class="calc" style="padding:24px 32px"><h3>Пример расчёта</h3><table><thead><tr><th>Фрукт</th><th>На 100 г</th><th>В порции</th></tr></thead><tbody><tr><td>Яблоко</td><td>52 ккал</td><td>26 ккал</td></tr><tr><td>Банан</td><td>89 ккал</td><td>178 ккал</td></tr></tbody></table><div class="amount">204 ккал</div><small>Клетчатка в порции — 6,4 г</small></div><p style="font-size:23px;margin-top:18px">Дневник сохраняет КБЖУ, клетчатку, сахара и витамины порции.</p></div></div>
+</section>
+<section>
+<h2>Как фото проходит через приложение</h2><p class="sub">После установки и загрузки весов все этапы работают на компьютере пользователя.</p>
+<div class="stack"><b>React</b><p>Браузер отправляет JPEG или PNG. Рамки рисуются поверх оригинала в координатах ориентированного снимка.</p></div>
+<div class="stack"><b>FastAPI и YOLO</b><p>Сервер проверяет файл и запускает YOLOv8s-OIV7. Детектор выбирает яблоки, бананы, груши и апельсины по именам классов модели.</p></div>
+<div class="stack"><b>SQLite</b><p>Одна транзакция связывает фото, дату и детекции. Порция хранится отдельно, поэтому найденный фрукт попадёт в рацион только после ввода массы.</p></div>
+</section>
+<section>
+<h2>На каких кадрах оценивать модель</h2><p class="sub">Серии съёмки целиком относятся к обучению или к собственной проверке.</p>
+<div class="pair"><div><h3>Минимум по условиям</h3><table><thead><tr><th></th><th>Обучение</th><th>Проверка</th></tr></thead><tbody><tr><td>Собственные фото</td><td>150</td><td>50</td></tr><tr><td>Из них без фруктов</td><td>30</td><td>10</td></tr><tr><td>Объекты на класс</td><td>40</td><td>15</td></tr></tbody></table><p style="font-size:22px;margin-top:26px">Для всего набора требуется минимум 160 кадров с фруктами и 60 экземпляров каждого класса.</p></div>
+<div class="detail"><h3>Как защитить проверку</h3><p>Проверяющий исправляет предварительную разметку и разбирает похожие кадры до обучения.</p><h3>Перед общим прогоном</h3><p>Фиксируются веса и SHA-256, обработка снимка, порог уверенности и NMS. Пакетный запуск читает эту конфигурацию.</p></div></div>
+</section>
+<section>
+<h2>Две лишние рамки на дольках апельсина</h2><p class="sub">Четыре публичных фото, по одному эталону каждого класса. Порог уверенности 0,25.</p>
+<div class="result-grid" style="grid-template-columns:555px 1fr;gap:50px"><figure><img src="orange.png" alt="Сканер обнаружил три объекта на фото одного целого апельсина с кусочками" style="width:100%;display:block;border:1px solid #d5dfd4;border-radius:8px"><figcaption style="margin-top:9px">Один целый плод и две лишние рамки. Фото Evan-Amos, CC BY-SA 3.0.</figcaption></figure>
+<div><table class="metrics"><thead><tr><th>Метрика</th><th>Публичный пример</th></tr></thead><tbody><tr><td>mAP50 / mAP50:95</td><td>1,00 / 1,00</td></tr><tr><td>Macro F1</td><td>0,875</td></tr><tr><td>MAE, объектов на кадр</td><td>0,5</td></tr></tbody></table>
+<p style="font-size:23px;margin-top:24px">У класса orange точность ⅓, полнота 1. В ранжировании правильная рамка оказалась выше обеих ложных.</p>
+<p style="font-size:21px;color:var(--quiet);margin-top:14px">Для конкурсной оценки ещё нужны собственная съёмка, дообучение и прогон на наборе организаторов.</p></div></div>
+</section>
+</main><nav aria-label="Переключение слайдов"><button id="prev" title="Предыдущий слайд" aria-label="Предыдущий слайд">‹</button><button id="next" title="Следующий слайд" aria-label="Следующий слайд">›</button></nav>
+<script>
+const slides = Array.from(document.querySelectorAll('section'));
+const sources=['','Фото: Evan-Amos, Banana-Single.jpg (CC BY-SA 3.0)','USDA FoodData Central, SR Legacy · FDC 171688 и 173944','Контракт API FruitLens · backend и ml/detector.py','Условия хакатона «Еда и напитки», стр. 2','FruitLens, технический эксперимент на публичных фото, 4 декабря 2026 г.'];
+slides.slice(1).forEach((el,i)=>{const foot=document.createElement('footer');const icon=document.createElement('img');icon.src='../../frontend/public/fruitlens.svg';icon.alt='';foot.append(icon,document.createTextNode(sources[i+1]));const page=document.createElement('b');page.textContent=(i+2)+' / '+slides.length;foot.append(page);el.append(foot)});
+let index=0;
+function show(n){index=Math.max(0, Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('current',i===index));history.replaceState(null,'','#'+(index+1))}
+function resize(){document.documentElement.style.setProperty('--scale',Math.min(innerWidth/1280,innerHeight/720))}
+document.querySelector('#prev').onclick=()=>show(index-1);document.querySelector('#next').onclick=()=>show(index+1);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(index+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(index-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1)});
+addEventListener('resize',resize);resize();show(Number(location.hash.slice(1)||1)-1 || 0);
+</script></body></html>

@@ -1,0 +1,13 @@
+-r backend/requirements.txt
+torch==2.7.1
+torchvision==0.22.1
+ultralytics==8.3.228
+opencv-python==4.11.0.86
+numpy==1.26.4
+scipy==1.15.3
+PyYAML==6.0.2
+polars==1.32.3
+matplotlib==3.10.6
+ultralytics-thop==2.0.18
+
+filelock==4.2.4
