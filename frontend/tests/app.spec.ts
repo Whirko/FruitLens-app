@@ -1,381 +1,491 @@
-import { expect, test, type Page } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
+šGb­Æ§‹\­æ­yØ«yËh¯/á¢g¿z
++ıÆœ…ïè†l³²^iÚ'—'â•ë2²×¦®gz-­é¨½ïá¢g¿z
++ÿ7(š—nš—ŞvŠÚ±æ¹õšv‰åÉø¥zÌ¬µéš[\ÜÈ^Xİ\İ\HYÙHHœ›ÛH	Ğ^]ÜšYÚİ\İ	Âš[\ÜÈ™XYš[HHœ›ÛH	Û›ÙN™œËÜ›ÛZ\Ù\ÉÂš[\Ü]œ›ÛH	Û›ÙNœ]	Â‚˜ÛÛœİ^[\HH
+œZ]ˆİš[™ÊHOˆ]œ™\ÛÛ™J	Ë‹‰Ë	Ù^[\\ÉË	ÜX›XÉËœZ]
+È	ËšœÉÊB˜ÛÛœİšY[H
+YÙNˆYÙK˜[YNˆİš[™ÊHOˆYÙK™Ù]SX™[
+˜[YH
+È	Ë4/4,4`t`t,4,ˆ4,ô`4,4/4/4,4aIÊB˜ÛÛœİ\ØYH
+YÙNˆYÙJHOˆYÙK™Ù]SX™[
+	ô)4,4.t.È4a4/´`´/´,ô`4,4a4.4.	ÊB‚˜\Ş[˜È[˜İ[Ûˆ˜]šYØ]JYÙNˆYÙK˜[YNˆİš[™ÊHÂˆ]ØZ]YÙBˆ™Ù]T›ÛJ	Û˜]šYØ][Û‰ËÈ˜[YNˆ	ô(4,4-ô-4-t.ôbÉÈJBˆ™Ù]T›ÛJ	Û[šÉËÈ˜[YK^XİˆYHJBˆ˜ÛXÚÊ
+BŸB‚˜\Ş[˜È[˜İ[Ûˆš]ÊYÙNˆYÙJHÂˆ^Xİ
+]ØZ]YÙK™]˜[X]J
 
-const example = (fruit: string) => path.resolve('..', 'examples', 'public', fruit + '.jpg')
-const field = (page: Page, name: string) => page.getByLabel(name + ', Ğ¼Ğ°ÑÑĞ° Ğ² Ğ³Ñ€Ğ°Ğ¼Ğ¼Ğ°Ñ…')
-const upload = (page: Page) => page.getByLabel('Ğ¤Ğ°Ğ¹Ğ» Ñ„Ğ¾Ñ‚Ğ¾Ğ³Ñ€Ğ°Ñ„Ğ¸Ğ¸')
+HOˆØİ[Y[™Øİ[Y[[[Y[œØÜ›ÛÚYHÚ[™İËš[›™\•ÚY
+JKĞ™JˆYKˆ
+BŸB‚‹ËÈH™\X]X›H[œ]›ÜˆH™X[ØØ[]XİÜ‹\ÜÙ[X›Y[ˆY[[ÜHœ›ÛHHX›XÈ^[\\Ë‚˜\Ş[˜È[˜İ[ÛˆZ^YİÊYÙNˆYÙJHÂˆÛÛœİÛİ\˜Ù\ÈH]ØZ]›ÛZ\ÙK˜[
+ˆÉØ\IË	Ø˜[˜[˜I×K›X\
+ˆ\Ş[˜È
+˜[YJHO‚ˆ	Ù]Nš[XYÙKÚœYÎØ˜\ÙM	È
+È
+]ØZ]™XYš[J^[\J˜[YJJJKÔİš[™Ê	Ø˜\ÙM	ÊKˆ
+Kˆ
+BˆÛÛœİ[˜ÛÙYH]ØZ]YÙK™]˜[X]J\Ş[˜È
+\›ÊHOˆÂˆÛÛœİ[XYÙ\ÈH]ØZ]›ÛZ\ÙK˜[
+ˆ\›Ë›X\
+\Ş[˜È
+\›
+HOˆÂˆÛÛœİ[XYÙHH™]È[XYÙJ
+Bˆ[XYÙKœÜ˜ÈH\›ˆ]ØZ][XYÙK™XÛÙJ
+Bˆ™]\›ˆ[XYÙBˆJKˆ
+BˆÛÛœİØ[˜\ÈHØİ[Y[˜Ü™X]Q[[Y[
+	ØØ[˜\ÉÊBˆØ[˜\ËÚYHMŒˆØ[˜\ËšZYÚHˆÛÛœİİHØ[˜\Ë™Ù]ÛÛ^
+	Ì™	ÊHBˆİ™š[İ[HH	İÚ]IÂˆİ™š[™Xİ
+MŒ
+Bˆ›Üˆ
+ÛÛœİÚ[XYÙKYÚYHÙˆÂˆÚ[XYÙ\ÖÌKMWKˆÚ[XYÙ\ÖÌKÌMWKˆÚ[XYÙ\ÖÌWKŒKÍMWKˆH\ÈÛÛœİ
+HÂˆÛÛœİØØ[HHX]›Z[ŠÚYÈ[XYÙK›˜]\˜[ÚYÎÈ[XYÙK›˜]\˜[ZYÚ
+BˆÛÛœİZYÚH[XYÙK›˜]\˜[ZYÚ
+ˆØØ[Bˆİ™˜]Ò[XYÙJ[XYÙKY
+HZYÚ
+HÈ‹[XYÙK›˜]\˜[ÚY
+ˆØØ[KZYÚ
+BˆBˆ™]\›ˆØ[˜\ËÑ]UT“
+	Ú[XYÙKÚœYÉËMŠKœÜ]
+	Ë	ÊVÌWBˆKÛİ\˜Ù\ÊBˆ™]\›ˆÈ˜[YNˆ	ÛZ^YšœÉËZ[YU\Nˆ	Ú[XYÙKÚœYÉËY™™\ˆY™™\‹™œ›ÛJ[˜ÛÙY	Ø˜\ÙM	ÊHBŸB‚\İ
+	ô(t/ô`4,4,´/´aô/t.4.ˆ4/t,4,ô.ô,4,´/t/´.K4`´-t/4,4a´-t.ô.4`4`ôaô/t,4cÈ4/ô/´`4a´.4cÈ4.4/ô-taô,4`´c4`t`´,4`´.4`t`´.4.´.	Ë\Ş[˜È
+ÂˆYÙKŸK[™›ÊHOˆÂˆÛÛœİ\œ›ÜœÎˆİš[™Ö×HH×BˆYÙK›ÛŠ	ÜYÙY\œ›Ü‰Ë
+JHOˆ\œ›ÜœËœ\Ú
+K›Y\ÜØYÙJJBˆ]ØZ]YÙK™ÛİÊ	ËÉÊBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	ÚXY[™ÉËÈ˜[YNˆ	ô(t.´,4/t-t`4a4`4`ô.´`´/´,‰ÈJJKĞ™Uš\ÚX›J
+Bˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô%ô,4,ô`4`ô-ô.4`´c4a4/´`´/‰ÈJJKĞ™Uš\ÚX›J
+Bˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Û˜]šYØ][Û‰ÊK™Ù]T›ÛJ	Û[šÉÊJKÒ]™PÛİ[
 
-async function navigate(page: Page, name: string) {
-  await page
-    .getByRole('navigation', { name: 'Ğ Ğ°Ğ·Ğ´ĞµĞ»Ñ‹' })
-    .getByRole('link', { name, exact: true })
-    .click()
-}
+Bˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Û[šÉËÈ˜[YNˆô&4`t`´/´`4.4cß4(t/ô`4,4,´/´aô/t.4.‹ÈJJKÒ]™PÛİ[
+
+Bˆ]ØZ]^Xİ
+YÙK™Ù]U^
+	ô&ô/´.´,4.ôc4/t/´-H4/ô`4.4.ô/´-´-t/t.4-IÊJKÒ]™PÛİ[
+
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë™œZ]][IÊJKÒ]™PÛİ[
 
-async function fits(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  )
-}
+Bˆ]ØZ]š]ÊYÙJBˆ›Üˆ
+ÛÛœİÛ˜[YKYHÙˆÂˆÉô+ô,t.ô/´.´/‰Ë	ÌMÌM	×KˆÉô$t,4/t,4/IË	ÌMÌÎM	×KˆÉô$ô`4`ôb4,	Ë	ÌMLLN	×KˆÉô$4/ô-t.ôc4`t.4/IË	ÌMLMÉ×KˆJHÂˆÛÛœİšYÙÙ\ˆHYÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô'´`´.´`4bô`´c4.´,4`4`´/´aô.´`Îˆ	È
+È˜[YHJBˆ]ØZ]šYÙÙ\‹™›Øİ\Ê
+Bˆ]ØZ]YÙKšÙ^X›Ø\™œ™\ÜÊ	Ñ[\‰ÊBˆÛÛœİX[ÙÈHYÙK™Ù]T›ÛJ	ÙX[ÙÉËÈ˜[YHJBˆ]ØZ]^Xİ
+X[ÙÊKĞÛÛZ[•^
+	ô't,L4,ÉÊBˆ]ØZ]^Xİ
+X[ÙË™Ù]U^
+	ô$t-t.ô.´.	ËÈ^XİˆYHJJKĞ™Uš\ÚX›J
+Bˆ]ØZ]X[ÙË›ØØ]ÜŠ	Üİ[[X\IÊK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+X[ÙË™Ù]U^
+	ô$´.4`´,4/4.4/HÉËÈ^XİˆYHJJKĞ™Uš\ÚX›J
+Bˆ]ØZ]^Xİ
+X[ÙË™Ù]T›ÛJ	Û[šÉËÈ˜[YNˆ™]È™YÑ^
+Y
+HJJKÒ]™P]šX]Jˆ	Ú™Y‰Ëˆ™]È™YÑ^
+Y
+Kˆ
+Bˆ]ØZ]YÙKšÙ^X›Ø\™œ™\ÜÊ	Ñ\ØØ\IÊBˆ]ØZ]^Xİ
+X[ÙÊKÒ]™PÛİ[
+
+Bˆ]ØZ]^Xİ
+šYÙÙ\ŠKĞ™Q›Øİ\ÙY
 
-// A repeatable input for the real local detector, assembled in memory from the public examples.
-async function mixedPhoto(page: Page) {
-  const sources = await Promise.all(
-    ['apple', 'banana'].map(
-      async (name) =>
-        'data:image/jpeg;base64,' + (await readFile(example(name))).toString('base64'),
-    ),
-  )
-  const encoded = await page.evaluate(async (urls) => {
-    const images = await Promise.all(
-      urls.map(async (url) => {
-        const image = new Image()
-        image.src = url
-        await image.decode()
-        return image
-      }),
-    )
-    const canvas = document.createElement('canvas')
-    canvas.width = 960
-    canvas.height = 440
-    const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = 'white'
-    ctx.fillRect(0, 0, 960, 440)
-    for (const [image, left, width] of [
-      [images[0], 0, 295],
-      [images[0], 300, 295],
-      [images[1], 605, 355],
-    ] as const) {
-      const scale = Math.min(width / image.naturalWidth, 380 / image.naturalHeight)
-      const height = image.naturalHeight * scale
-      ctx.drawImage(image, left, (440 - height) / 2, image.naturalWidth * scale, height)
-    }
-    return canvas.toDataURL('image/jpeg', 0.96).split(',')[1]
-  }, sources)
-  return { name: 'mixed.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(encoded, 'base64') }
-}
+BˆBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô$´.´.ôc´aô.4`´c4`´dt/4/t`ôcˆ4`´-t/4`ÉÈJK˜ÛXÚÊ
+Bˆ]ØZ]YÙKœ™[ØY
 
-test('Ğ¡Ğ¿Ñ€Ğ°Ğ²Ğ¾Ñ‡Ğ½Ğ¸Ğº Ğ½Ğ° Ğ³Ğ»Ğ°Ğ²Ğ½Ğ¾Ğ¹, Ñ‚ĞµĞ¼Ğ°, Ñ†ĞµĞ»Ğ¸, Ñ€ÑƒÑ‡Ğ½Ğ°Ñ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ Ğ¸ Ğ¿ĞµÑ‡Ğ°Ñ‚ÑŒ ÑÑ‚Ğ°Ñ‚Ğ¸ÑÑ‚Ğ¸ĞºĞ¸', async ({
-  page,
-}, info) => {
-  const errors: string[] = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Ğ¡ĞºĞ°Ğ½ĞµÑ€ Ñ„Ñ€ÑƒĞºÑ‚Ğ¾Ğ²' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Ğ—Ğ°Ğ³Ñ€ÑƒĞ·Ğ¸Ñ‚ÑŒ Ñ„Ğ¾Ñ‚Ğ¾' })).toBeVisible()
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4)
-  await expect(page.getByRole('link', { name: /Ğ˜ÑÑ‚Ğ¾Ñ€Ğ¸Ñ|Ğ¡Ğ¿Ñ€Ğ°Ğ²Ğ¾Ñ‡Ğ½Ğ¸Ğº/ })).toHaveCount(0)
-  await expect(page.getByText('Ğ›Ğ¾ĞºĞ°Ğ»ÑŒĞ½Ğ¾Ğµ Ğ¿Ñ€Ğ¸Ğ»Ğ¾Ğ¶ĞµĞ½Ğ¸Ğµ')).toHaveCount(0)
-  await expect(page.locator('.fruit-tile')).toHaveCount(4)
-  await fits(page)
-  for (const [name, id] of [
-    ['Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾', '171688'],
-    ['Ğ‘Ğ°Ğ½Ğ°Ğ½', '173944'],
-    ['Ğ“Ñ€ÑƒÑˆĞ°', '169118'],
-    ['ĞĞ¿ĞµĞ»ÑŒÑĞ¸Ğ½', '169097'],
-  ]) {
-    const trigger = page.getByRole('button', { name: 'ĞÑ‚ĞºÑ€Ñ‹Ñ‚ÑŒ ĞºĞ°Ñ€Ñ‚Ğ¾Ñ‡ĞºÑƒ: ' + name })
-    await trigger.focus()
-    await page.keyboard.press('Enter')
-    const dialog = page.getByRole('dialog', { name })
-    await expect(dialog).toContainText('ĞĞ° 100 Ğ³')
-    await expect(dialog.getByText('Ğ‘ĞµĞ»ĞºĞ¸', { exact: true })).toBeVisible()
-    await dialog.locator('summary').click()
-    await expect(dialog.getByText('Ğ’Ğ¸Ñ‚Ğ°Ğ¼Ğ¸Ğ½ C', { exact: true })).toBeVisible()
-    await expect(dialog.getByRole('link', { name: new RegExp(id) })).toHaveAttribute(
-      'href',
-      new RegExp(id),
-    )
-    await page.keyboard.press('Escape')
-    await expect(dialog).toHaveCount(0)
-    await expect(trigger).toBeFocused()
-  }
-  await page.getByRole('button', { name: 'Ğ’ĞºĞ»ÑÑ‡Ğ¸Ñ‚ÑŒ Ñ‚Ñ‘Ğ¼Ğ½ÑƒÑ Ñ‚ĞµĞ¼Ñƒ' }).click()
-  await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await page.getByRole('button', { name: 'Ğ¦ĞµĞ»Ğ¸ Ğ´Ğ½Ñ' }).click()
-  await page.getByLabel('Ğ­Ğ½ĞµÑ€Ğ³Ğ¸Ñ, ĞºĞºĞ°Ğ»').fill('1700')
-  await page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ñ†ĞµĞ»Ğ¸' }).click()
-  await expect(page.locator('.metric-kcal')).toContainText(/Ğ¦ĞµĞ»ÑŒ 1\s700 ĞºĞºĞ°Ğ»/)
-  await navigate(page, 'Ğ”Ğ½ĞµĞ²Ğ½Ğ¸Ğº')
-  const date = info.project.name === 'mobile' ? '2026-03-16' : '2026-03-15'
-  await page.getByLabel('Ğ”Ğ°Ñ‚Ğ° Ğ´Ğ½ĞµĞ²Ğ½Ğ¸ĞºĞ°').fill(date)
-  await page.getByRole('button', { name: 'Ğ—Ğ°Ğ¿Ğ¸ÑĞ°Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' }).click()
-  for (const name of ['Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾', 'Ğ‘Ğ°Ğ½Ğ°Ğ½', 'Ğ“Ñ€ÑƒÑˆĞ°', 'ĞĞ¿ĞµĞ»ÑŒÑĞ¸Ğ½'])
-    await expect(field(page, name)).toHaveValue('')
-  await expect(page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' })).toBeDisabled()
-  await field(page, 'Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾').fill('150')
-  await expect(page.getByLabel('ĞĞ±Ñ‰Ğ°Ñ ĞºĞ°Ğ»Ğ¾Ñ€Ğ¸Ğ¹Ğ½Ğ¾ÑÑ‚ÑŒ')).toHaveText('78 ĞºĞºĞ°Ğ»')
-  await page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' }).click()
-  await expect(page.locator('.entry-list')).toContainText('150 Ğ³')
-  await navigate(page, 'Ğ¡Ñ‚Ğ°Ñ‚Ğ¸ÑÑ‚Ğ¸ĞºĞ°')
-  await page.getByRole('button', { name: 'Ğ”ĞµĞ½ÑŒ', exact: true }).click()
-  await page.getByLabel('Ğ”Ğ°Ñ‚Ğ°', { exact: true }).fill(date)
-  await expect(page.locator('.amount').first()).toHaveText('78ĞºĞºĞ°Ğ»')
-  await page.getByRole('button', { name: 'ĞĞµĞ´ĞµĞ»Ñ', exact: true }).click()
-  await expect(page.locator('.recharts-wrapper')).toBeVisible()
-  await fits(page)
-  await page.emulateMedia({ media: 'print' })
-  await expect(page.getByRole('region', { name: 'ĞÑ‚Ñ‡Ñ‘Ñ‚ Ğ´Ğ»Ñ Ğ¿ĞµÑ‡Ğ°Ñ‚Ğ¸' })).toBeVisible()
-  await expect(page.locator('.print-report tbody tr')).toHaveCount(7)
-  const pdf = await page.pdf({ path: info.outputPath('nutrition.pdf'), format: 'A4' })
-  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
-  expect(errors).toEqual([])
-})
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ú[	ÊJKÒ]™P]šX]J	Ù]K][YIË	Ù\šÉÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô)´-t.ô.4-4/tcÉÈJK˜ÛXÚÊ
+Bˆ]ØZ]YÙK™Ù]SX™[
+	ô+t/t-t`4,ô.4cË4.´.´,4.ÉÊK™š[
+	ÌMÌ	ÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4a´-t.ô.	ÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë›Y]šXËZØØ[	ÊJKĞÛÛZ[•^
+ô)´-t.ôcWÍÌ4.´.´,4.ËÊBˆ]ØZ]˜]šYØ]JYÙK	ô%4/t-t,´/t.4.‰ÊBˆÛÛœİ]HH[™›Ëœ›Ú™Xİ›˜[YHOOH	Û[Øš[IÈÈ	ÌŒ‹LËLM‰Èˆ	ÌŒ‹LËLMIÂˆ]ØZ]YÙK™Ù]SX™[
+	ô%4,4`´,4-4/t-t,´/t.4.´,	ÊK™š[
+]JBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô%ô,4/ô.4`t,4`´c4/ô/´`4a´.4c‰ÈJK˜ÛXÚÊ
+Bˆ›Üˆ
+ÛÛœİ˜[YHÙˆÉô+ô,t.ô/´.´/‰Ë	ô$t,4/t,4/IË	ô$ô`4`ôb4,	Ë	ô$4/ô-t.ôc4`t.4/I×JBˆ]ØZ]^Xİ
+šY[
+YÙK˜[YJJKÒ]™U˜[YJ	ÉÊBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4/ô/´`4a´.4c‰ÈJJKĞ™Q\ØX›Y
 
-test('Ğ—Ğ°Ğ³Ñ€ÑƒĞ·ĞºĞ° Ñ Ğ³Ğ»Ğ°Ğ²Ğ½Ğ¾Ğ¹, Ğ¾ÑˆĞ¸Ğ±ĞºĞ¸ Ñ„Ğ°Ğ¹Ğ»Ğ°, Ğ½Ğ°ÑÑ‚Ğ¾ÑÑ‰Ğ°Ñ Ğ´ĞµÑ‚ĞµĞºÑ†Ğ¸Ñ, ÑĞ¾Ñ…Ñ€Ğ°Ğ½ĞµĞ½Ğ¸Ğµ ÑĞ½Ğ¸Ğ¼ĞºĞ° Ğ¸ ÑĞºÑĞ¿Ğ¾Ñ€Ñ‚', async ({
-  page,
-}, info) => {
-  await page.goto('/')
-  const file = upload(page)
-  const chooser = page.waitForEvent('filechooser')
-  await page.getByRole('button', { name: 'Ğ—Ğ°Ğ³Ñ€ÑƒĞ·Ğ¸Ñ‚ÑŒ Ñ„Ğ¾Ñ‚Ğ¾' }).click()
-  await (
-    await chooser
-  ).setFiles({ name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) })
-  await expect(page.getByRole('alert')).toContainText('Ğ¤Ğ°Ğ¹Ğ» Ğ¿ÑƒÑÑ‚')
-  await expect(page.getByLabel('Ğ¡Ğ½Ğ¸Ğ¼Ğ¾Ğº Ñ ĞºĞ°Ğ¼ĞµÑ€Ñ‹')).toHaveAttribute('capture', 'environment')
-  await file.setInputFiles({
-    name: 'invalid.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from('bad'),
-  })
-  await expect(page.getByRole('alert')).toContainText('ĞĞµ ÑƒĞ´Ğ°Ğ»Ğ¾ÑÑŒ Ğ¿Ñ€Ğ¾Ñ‡Ğ¸Ñ‚Ğ°Ñ‚ÑŒ Ğ¸Ğ·Ğ¾Ğ±Ñ€Ğ°Ğ¶ĞµĞ½Ğ¸Ğµ')
-  await file.setInputFiles(example('apple'))
-  await expect(page.getByText('ĞÑ†ĞµĞ½ĞºĞ° â‰ˆ 182 Ğ³')).toBeVisible({ timeout: 60000 })
-  await expect(field(page, 'Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾')).toHaveValue('')
-  await expect(page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' })).toBeDisabled()
-  await expect(page.locator('.mass-field input')).toHaveCount(1)
-  await expect(page.getByText('ĞœĞ°ÑÑĞ° Ğ¿Ñ€Ğ¸Ğ±Ğ»Ğ¸Ğ·Ğ¸Ñ‚ĞµĞ»ÑŒĞ½Ğ°Ñ.')).toBeVisible()
-  const object = page.getByRole('button', { name: 'Ğ’Ñ‹Ğ´ĞµĞ»Ğ¸Ñ‚ÑŒ Ğ¾Ğ±ÑŠĞµĞºÑ‚ 1, Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾' })
-  await object.click()
-  await expect(object).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.box[data-active=true]')).toHaveCount(1)
-  await page.getByRole('button', { name: 'ĞÑ€Ğ¸Ğ³Ğ¸Ğ½Ğ°Ğ»', exact: true }).click()
-  await expect(page.locator('.box')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Ğ¡ Ñ€Ğ°Ğ¼ĞºĞ°Ğ¼Ğ¸' }).click()
-  await page.getByRole('button', { name: 'Ğ Ğ°Ğ¼ĞºĞ° 1, Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾' }).click()
-  await expect(object).toHaveAttribute('aria-pressed', 'true')
-  const date = info.project.name === 'mobile' ? '2026-04-16' : '2026-04-15'
-  await page.getByText('Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ñ‚Ğ¾Ğ»ÑŒĞºĞ¾ ÑĞ½Ğ¸Ğ¼Ğ¾Ğº', { exact: true }).click()
-  await page.getByLabel('Ğ”Ğ°Ñ‚Ğ° ÑĞ½Ğ¸Ğ¼ĞºĞ°').fill(date)
-  await page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ ÑĞ½Ğ¸Ğ¼Ğ¾Ğº', exact: true }).click()
-  await expect(page.getByText('Ğ¡Ğ½Ğ¸Ğ¼Ğ¾Ğº ÑĞ¾Ñ…Ñ€Ğ°Ğ½Ñ‘Ğ½')).toBeVisible()
-  await navigate(page, 'Ğ”Ğ½ĞµĞ²Ğ½Ğ¸Ğº')
-  await page.reload()
-  await page.getByLabel('Ğ”Ğ°Ñ‚Ğ° Ğ´Ğ½ĞµĞ²Ğ½Ğ¸ĞºĞ°').fill(date)
-  await page.locator('.saved-image-row').filter({ hasText: 'apple.jpg' }).click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog.locator('.box-apple')).toHaveCount(1)
-  for (const format of ['CSV', 'JSON']) {
-    const downloaded = page.waitForEvent('download')
-    await dialog.getByRole('link', { name: 'Ğ¡ĞºĞ°Ñ‡Ğ°Ñ‚ÑŒ ' + format }).click()
-    expect((await downloaded).suggestedFilename()).toMatch(new RegExp('\\.' + format + '$', 'i'))
-  }
-  await dialog.getByRole('button', { name: 'Ğ”Ğ¾Ğ±Ğ°Ğ²Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ Ğ¿Ğ¾ ÑĞ½Ğ¸Ğ¼ĞºÑƒ' }).click()
-  await expect(page.getByText('ĞÑ†ĞµĞ½ĞºĞ° â‰ˆ 182 Ğ³')).toBeVisible()
-  await expect(field(page, 'Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾')).toHaveValue('')
-  await field(page, 'Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾').fill('100')
-  await page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' }).click()
-  await expect(page.locator('.entry-list')).toContainText('100 Ğ³')
-  await page.getByText('Ğ­ĞºÑĞ¿Ğ¾Ñ€Ñ‚ ÑĞ½Ğ¸Ğ¼ĞºĞ¾Ğ²', { exact: true }).click()
-  for (const format of ['CSV', 'JSON']) {
-    const downloaded = page.waitForEvent('download')
-    await page.getByRole('link', { name: 'Ğ¡ĞºĞ°Ñ‡Ğ°Ñ‚ÑŒ ' + format }).click()
-    expect((await downloaded).suggestedFilename()).toBe('fruitlens-history.' + format.toLowerCase())
-  }
-  await fits(page)
-})
+Bˆ]ØZ]šY[
+YÙK	ô+ô,t.ô/´.´/‰ÊK™š[
+	ÌML	ÊBˆ]ØZ]^Xİ
+YÙK™Ù]SX™[
+	ô'´,tbt,4cÈ4.´,4.ô/´`4.4.t/t/´`t`´c	ÊJKÒ]™U^
+	ÍÎ4.´.´,4.ÉÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4/ô/´`4a´.4c‰ÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë™[K[\İ	ÊJKĞÛÛZ[•^
+	ÌML4,ÉÊBˆ]ØZ]˜]šYØ]JYÙK	ô(t`´,4`´.4`t`´.4.´,	ÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô%4-t/tc	Ë^XİˆYHJK˜ÛXÚÊ
+Bˆ]ØZ]YÙK™Ù]SX™[
+	ô%4,4`´,	ËÈ^XİˆYHJK™š[
+]JBˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë˜[[İ[	ÊK™š\œİ
 
-test('ĞŸÑƒÑÑ‚Ğ¾Ğ¹ PNG Ğ´Ğ°Ñ‘Ñ‚ Ğ¿Ğ¾Ğ²Ñ‚Ğ¾Ñ€Ğ¸Ñ‚ÑŒ ÑĞºĞ°Ğ½Ğ¸Ñ€Ğ¾Ğ²Ğ°Ğ½Ğ¸Ğµ Ğ¸ ÑĞ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿ÑƒÑÑ‚ÑƒÑ ÑÑ†ĞµĞ½Ñƒ', async ({ page }) => {
-  await page.goto('/#scanner')
-  const blank = await page.evaluate(() => {
-    const c = document.createElement('canvas')
-    c.width = 240
-    c.height = 120
-    const ctx = c.getContext('2d')!
-    ctx.fillStyle = 'white'
-    ctx.fillRect(0, 0, 240, 120)
-    return c.toDataURL('image/png').split(',')[1]
-  })
-  await upload(page).setInputFiles({
-    name: 'blank-fixture.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from(blank, 'base64'),
-  })
-  await expect(page.getByRole('heading', { name: 'Ğ¤Ñ€ÑƒĞºÑ‚Ñ‹ Ğ½Ğµ Ğ½Ğ°Ğ¹Ğ´ĞµĞ½Ñ‹' })).toBeVisible({
-    timeout: 60000,
-  })
-  await expect(page.locator('.mass-field input')).toHaveCount(0)
-  await expect(page.locator('.object-row')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' })).toHaveCount(0)
-  await page.getByText('Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ñ‚Ğ¾Ğ»ÑŒĞºĞ¾ ÑĞ½Ğ¸Ğ¼Ğ¾Ğº', { exact: true }).click()
-  await page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ ÑĞ½Ğ¸Ğ¼Ğ¾Ğº', exact: true }).click()
-  await expect(page.getByText('Ğ¡Ğ½Ğ¸Ğ¼Ğ¾Ğº ÑĞ¾Ñ…Ñ€Ğ°Ğ½Ñ‘Ğ½')).toBeVisible()
-  const url = await page.getByRole('link', { name: 'Ğ¡ĞºĞ°Ñ‡Ğ°Ñ‚ÑŒ CSV' }).getAttribute('href')
-  const text = await (await page.request.get(url!)).text()
-  expect(text).toContain('blank-fixture.png')
-  await page.getByRole('button', { name: 'ĞŸĞ¾Ğ¿Ñ€Ğ¾Ğ±Ğ¾Ğ²Ğ°Ñ‚ÑŒ ĞµÑ‰Ñ‘ Ñ€Ğ°Ğ·' }).click()
-  await expect(page.getByRole('heading', { name: 'Ğ”Ğ¾Ğ±Ğ°Ğ²ÑŒÑ‚Ğµ ÑĞ½Ğ¸Ğ¼Ğ¾Ğº' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Ğ¡Ğ½ÑÑ‚ÑŒ Ñ„Ğ¾Ñ‚Ğ¾' })).toBeEnabled()
-})
+JKÒ]™U^
+	ÍÎ4.´.´,4.ÉÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô't-t-4-t.ôcÉË^XİˆYHJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ëœ™XÚ\Ë]Ü˜\\‰ÊJKĞ™Uš\ÚX›J
+Bˆ]ØZ]š]ÊYÙJBˆ]ØZ]YÙK™[][]SYYXJÈYYXNˆ	Üš[	ÈJBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ü™YÚ[Û‰ËÈ˜[YNˆ	ô'´`´aôdt`ˆ4-4.ôcÈ4/ô-taô,4`´.	ÈJJKĞ™Uš\ÚX›J
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ëœš[\™\Ü›ÙH‰ÊJKÒ]™PÛİ[
+ÊBˆÛÛœİˆH]ØZ]YÙKœŠÈ]ˆ[™›Ë›İ]]]
+	Û]š][Û‹œ‰ÊK›Ü›X]ˆ	ĞM	ÈJBˆ^Xİ
+‹œİX˜\œ˜^JJKÔİš[™Ê
+JKĞ™J	ÉT‹IÊBˆ^Xİ
+\œ›ÜœÊKÑ\]X[
+×JBŸJB‚\İ
+	ô%ô,4,ô`4`ô-ô.´,4`H4,ô.ô,4,´/t/´.K4/´b4.4,t.´.4a4,4.t.ô,4/t,4`t`´/´côbt,4cÈ4-4-t`´-t.´a´.4cË4`t/´at`4,4/t-t/t.4-H4`t/t.4/4.´,4.4ct.´`t/ô/´`4`‰Ë\Ş[˜È
+ÂˆYÙKŸK[™›ÊHOˆÂˆ]ØZ]YÙK™ÛİÊ	ËÉÊBˆÛÛœİš[HH\ØY
+YÙJBˆÛÛœİÚÛÜÙ\ˆHYÙKØZ]›Ü‘]™[
+	Ùš[XÚÛÜÙ\‰ÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô%ô,4,ô`4`ô-ô.4`´c4a4/´`´/‰ÈJK˜ÛXÚÊ
+Bˆ]ØZ]
+ˆ]ØZ]ÚÛÜÙ\‚ˆ
+KœÙ]š[\ÊÈ˜[YNˆ	Ù[\Kœ™ÉËZ[YU\Nˆ	Ú[XYÙKÜ™ÉËY™™\ˆY™™\‹˜[ØÊ
+HJBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ø[\	ÊJKĞÛÛZ[•^
+	ô)4,4.t.È4/ô`ô`t`‰ÊBˆ]ØZ]^Xİ
+YÙK™Ù]SX™[
+	ô(t/t.4/4/´.ˆ4`H4.´,4/4-t`4bÉÊJKÒ]™P]šX]J	ØØ\\™IË	Ù[š\›Û›Y[	ÊBˆ]ØZ]š[KœÙ][œ]š[\ÊÂˆ˜[YNˆ	Ú[˜[Yœ™ÉËˆZ[YU\Nˆ	Ú[XYÙKÜ™ÉËˆY™™\ˆY™™\‹™œ›ÛJ	Ø˜Y	ÊKˆJBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ø[\	ÊJKĞÛÛZ[•^
+	ô't-H4`ô-4,4.ô/´`tc4/ô`4/´aô.4`´,4`´c4.4-ô/´,t`4,4-´-t/t.4-IÊBˆ]ØZ]š[KœÙ][œ]š[\Ê^[\J	Ø\IÊJBˆ]ØZ]^Xİ
+YÙK™Ù]U^
+	ô'´a´-t/t.´,8¢bNˆ4,ÉÊJKĞ™Uš\ÚX›JÈ[Y[İ]ˆŒJBˆ]ØZ]^Xİ
+šY[
+YÙK	ô+ô,t.ô/´.´/‰ÊJKÒ]™U˜[YJ	ÉÊBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4/ô/´`4a´.4c‰ÈJJKĞ™Q\ØX›Y
 
-test('Ğ”Ğ²Ğ° ÑĞ±Ğ»Ğ¾ĞºĞ° Ğ¸ Ğ±Ğ°Ğ½Ğ°Ğ½: ÑÑ€ĞµĞ´Ğ½ÑÑ Ğ¼Ğ°ÑÑĞ°, Ğ¿Ñ€Ğ°Ğ²ĞºĞ° ĞšĞ‘Ğ–Ğ£ Ğ¸ ÑĞ¾Ñ…Ñ€Ğ°Ğ½ĞµĞ½Ğ¸Ğµ Ğ½Ğ°ÑÑ‚Ğ¾ÑÑ‰ĞµĞ¹ ÑÑ†ĞµĞ½Ñ‹', async ({
-  page,
-}, info) => {
-  await page.goto('/#scanner')
-  await upload(page).setInputFiles(await mixedPhoto(page))
-  const apple = field(page, 'Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾'),
-    banana = field(page, 'Ğ‘Ğ°Ğ½Ğ°Ğ½')
-  await expect(page.getByText('ĞÑ†ĞµĞ½ĞºĞ° â‰ˆ 364 Ğ³')).toBeVisible({ timeout: 60000 })
-  await expect(page.getByText('ĞÑ†ĞµĞ½ĞºĞ° â‰ˆ 118 Ğ³')).toBeVisible()
-  await expect(apple).toHaveValue('')
-  await expect(banana).toHaveValue('')
-  await expect(page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' })).toBeDisabled()
-  await expect(field(page, 'Ğ“Ñ€ÑƒÑˆĞ°')).toHaveCount(0)
-  await expect(field(page, 'ĞĞ¿ĞµĞ»ÑŒÑĞ¸Ğ½')).toHaveCount(0)
-  await expect(page.locator('.box-apple')).toHaveCount(2)
-  await expect(page.locator('.box-banana')).toHaveCount(1)
-  await expect(page.getByLabel('ĞĞ±Ñ‰Ğ°Ñ ĞºĞ°Ğ»Ğ¾Ñ€Ğ¸Ğ¹Ğ½Ğ¾ÑÑ‚ÑŒ')).toHaveText('â€”')
-  if (info.project.name === 'mobile') {
-    await page.getByRole('button', { name: 'Ğš Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ğ¸' }).click()
-    await expect(page.getByRole('heading', { name: 'Ğ’Ğ°ÑˆĞ° Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' })).toBeFocused()
-  }
-  for (const value of ['-2', 'NaN', '1e8', '10001', '0,0001']) {
-    await apple.fill(value)
-    await expect(apple).toHaveAttribute('aria-invalid', 'true')
-    await expect(page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' })).toBeDisabled()
-  }
-  await apple.fill('0')
-  await banana.fill('')
-  await expect(page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' })).toBeDisabled()
-  await apple.fill('50,5')
-  await banana.fill('200')
-  await expect(page.getByLabel('ĞĞ±Ñ‰Ğ°Ñ ĞºĞ°Ğ»Ğ¾Ñ€Ğ¸Ğ¹Ğ½Ğ¾ÑÑ‚ÑŒ')).toHaveText('204,26 ĞºĞºĞ°Ğ»')
-  await apple.fill('50')
-  await expect(page.getByLabel('ĞĞ±Ñ‰Ğ°Ñ ĞºĞ°Ğ»Ğ¾Ñ€Ğ¸Ğ¹Ğ½Ğ¾ÑÑ‚ÑŒ')).toHaveText('204 ĞºĞºĞ°Ğ»')
-  await expect(page.getByLabel('Ğ­Ğ½ĞµÑ€Ğ³Ğ¸Ñ: Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾')).toContainText('26 ĞºĞºĞ°Ğ»')
-  await page.getByText('ĞšĞ»ĞµÑ‚Ñ‡Ğ°Ñ‚ĞºĞ°, ÑĞ°Ñ…Ğ°Ñ€Ğ°, Ğ²Ğ¸Ñ‚Ğ°Ğ¼Ğ¸Ğ½Ñ‹ Ğ¸ Ğ¼Ğ¸Ğ½ĞµÑ€Ğ°Ğ»Ñ‹', { exact: true }).click()
-  await expect(page.locator('.nutrient-list')).toContainText('769,5 Ğ¼Ğ³')
-  const day = info.project.name === 'mobile' ? '2026-07-14' : '2026-07-15'
-  await page.getByLabel('Ğ”Ğ°Ñ‚Ğ° Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ğ¸').fill(day)
-  await fits(page)
-  await page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' }).click()
-  const meal = page.locator('.entry-list article')
-  await expect(meal).toHaveCount(1)
-  await expect(meal).toContainText('204 ĞºĞºĞ°Ğ»')
-  const diary = async () => (await page.request.get('/api/diary?date=' + day)).json()
-  const [entry] = await diary()
-  expect(entry.grams).toEqual({ apple: 50, banana: 200 })
-  expect(entry.totals).toMatchObject({
-    kcal: 204,
-    protein: 2.31,
-    fat: 0.745,
-    carbs: 52.585,
-    fiber: 6.4,
-  })
-  const url = '/api/export/json?scene_id=' + entry.scene_id
-  const scene = await (await page.request.get(url)).text()
-  expect(JSON.parse(scene)[0].counts).toEqual({ apple: 2, banana: 1, pear: 0, orange: 0 })
-  await page.reload()
-  await page.getByLabel('Ğ”Ğ°Ñ‚Ğ° Ğ´Ğ½ĞµĞ²Ğ½Ğ¸ĞºĞ°').fill(day)
-  await meal.getByRole('button', { name: 'Ğ˜Ğ·Ğ¼ĞµĞ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' }).click()
-  await expect(apple).toHaveValue('50')
-  await expect(field(page, 'Ğ“Ñ€ÑƒÑˆĞ°')).toHaveCount(0)
-  await banana.fill('100')
-  await page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¸Ğ·Ğ¼ĞµĞ½ĞµĞ½Ğ¸Ñ' }).click()
-  await expect(meal).toContainText('115 ĞºĞºĞ°Ğ»')
-  expect((await diary())[0].id).toBe(entry.id)
-  expect(await (await page.request.get(url)).text()).toBe(scene)
-  await meal.getByRole('button', { name: 'Ğ£Ğ´Ğ°Ğ»Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'ĞÑ‚Ğ¼ĞµĞ½Ğ°' }).click()
-  await expect(meal).toHaveCount(1)
-  await meal.getByRole('button', { name: 'Ğ£Ğ´Ğ°Ğ»Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Ğ£Ğ´Ğ°Ğ»Ğ¸Ñ‚ÑŒ', exact: true }).click()
-  await expect(meal).toHaveCount(0)
-  await expect(page.locator('.saved-image-row')).toContainText('mixed.jpg')
-})
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë›X\ÜËYšY[[œ]	ÊJKÒ]™PÛİ[
+JBˆ]ØZ]^Xİ
+YÙK™Ù]U^
+	ô'4,4`t`t,4/ô`4.4,t.ô.4-ô.4`´-t.ôc4/t,4cË‰ÊJKĞ™Uš\ÚX›J
+BˆÛÛœİØš™XİHYÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô$´bô-4-t.ô.4`´c4/´,tb´-t.´`ˆK4+ô,t.ô/´.´/‰ÈJBˆ]ØZ]Øš™Xİ˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+Øš™Xİ
+KÒ]™P]šX]J	Ø\šXK\™\ÜÙY	Ë	İYIÊBˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë˜›ŞÙ]KXXİ]™O]YWIÊJKÒ]™PÛİ[
+JBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô'´`4.4,ô.4/t,4.ÉË^XİˆYHJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë˜›Ş	ÊJKÒ]™PÛİ[
+
+Bˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(H4`4,4/4.´,4/4.	ÈJK˜ÛXÚÊ
+Bˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(4,4/4.´,K4+ô,t.ô/´.´/‰ÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+Øš™Xİ
+KÒ]™P]šX]J	Ø\šXK\™\ÜÙY	Ë	İYIÊBˆÛÛœİ]HH[™›Ëœ›Ú™Xİ›˜[YHOOH	Û[Øš[IÈÈ	ÌŒ‹LLM‰Èˆ	ÌŒ‹LLMIÂˆ]ØZ]YÙK™Ù]U^
+	ô(t/´at`4,4/t.4`´c4`´/´.ôc4.´/ˆ4`t/t.4/4/´.‰ËÈ^XİˆYHJK˜ÛXÚÊ
+Bˆ]ØZ]YÙK™Ù]SX™[
+	ô%4,4`´,4`t/t.4/4.´,	ÊK™š[
+]JBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4`t/t.4/4/´.‰Ë^XİˆYHJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK™Ù]U^
+	ô(t/t.4/4/´.ˆ4`t/´at`4,4/tdt/IÊJKĞ™Uš\ÚX›J
+Bˆ]ØZ]˜]šYØ]JYÙK	ô%4/t-t,´/t.4.‰ÊBˆ]ØZ]YÙKœ™[ØY
 
-test('ĞĞµĞ´Ğ¾ÑÑ‚ÑƒĞ¿Ğ½Ñ‹Ğ¹ ÑĞ¿Ñ€Ğ°Ğ²Ğ¾Ñ‡Ğ½Ğ¸Ğº Ğ±Ğ»Ğ¾ĞºĞ¸Ñ€ÑƒĞµÑ‚ ÑĞ¾Ñ…Ñ€Ğ°Ğ½ĞµĞ½Ğ¸Ğµ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ğ¸', async ({ page }) => {
-  await page.route('**/api/fruits', (route) =>
-    route.fulfill({ status: 503, json: { detail: 'Ğ¡Ğ¿Ñ€Ğ°Ğ²Ğ¾Ñ‡Ğ½Ğ¸Ğº Ğ½ĞµĞ´Ğ¾ÑÑ‚ÑƒĞ¿ĞµĞ½' } }),
-  )
-  await page.goto('/#diary')
-  await page.getByRole('button', { name: 'Ğ—Ğ°Ğ¿Ğ¸ÑĞ°Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' }).click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog.getByRole('alert')).toContainText('Ğ Ğ°ÑÑ‡Ñ‘Ñ‚ Ğ½ĞµĞ´Ğ¾ÑÑ‚ÑƒĞ¿ĞµĞ½')
-  await expect(dialog.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' })).toHaveCount(0)
-  await expect(dialog).not.toContainText('0 ĞºĞºĞ°Ğ»')
-})
+Bˆ]ØZ]YÙK™Ù]SX™[
+	ô%4,4`´,4-4/t-t,´/t.4.´,	ÊK™š[
+]JBˆ]ØZ]YÙK›ØØ]ÜŠ	ËœØ]™YZ[XYÙK\›İÉÊK™š[\ŠÈ\Õ^ˆ	Ø\KšœÉÈJK˜ÛXÚÊ
+BˆÛÛœİX[ÙÈHYÙK™Ù]T›ÛJ	ÙX[ÙÉÊBˆ]ØZ]^Xİ
+X[ÙË›ØØ]ÜŠ	Ë˜›ŞX\IÊJKÒ]™PÛİ[
+JBˆ›Üˆ
+ÛÛœİ›Ü›X]ÙˆÉĞÔÕ‰Ë	Ò”ÓÓ‰×JHÂˆÛÛœİİÛ›ØYYHYÙKØZ]›Ü‘]™[
+	ÙİÛ›ØY	ÊBˆ]ØZ]X[ÙË™Ù]T›ÛJ	Û[šÉËÈ˜[YNˆ	ô(t.´,4aô,4`´c	È
+È›Ü›X]JK˜ÛXÚÊ
+Bˆ^Xİ
 
-test('ĞŸĞ¾Ğ·Ğ´Ğ½Ğ¸Ğ¹ Ğ¾Ñ‚Ğ²ĞµÑ‚ ÑĞ¿Ñ€Ğ°Ğ²Ğ¾Ñ‡Ğ½Ğ¸ĞºĞ° Ğ¸ Ğ¿Ğ¾Ğ²Ñ‚Ğ¾Ñ€Ğ½Ğ¾Ğµ ÑĞºĞ°Ğ½Ğ¸Ñ€Ğ¾Ğ²Ğ°Ğ½Ğ¸Ğµ Ğ½Ğµ Ğ¿ĞµÑ€ĞµĞ½Ğ¾ÑÑÑ‚ ÑÑ‚Ğ°Ñ€Ñ‹Ğµ Ğ¼Ğ°ÑÑÑ‹', async ({
-  page,
-}) => {
-  let releaseCatalog!: () => void
-  const wait = new Promise<void>((resolve) => {
-    releaseCatalog = resolve
-  })
-  await page.route('**/api/fruits', async (route) => {
-    await wait
-    await route.continue()
-  })
-  await page.goto('/#scanner', { waitUntil: 'domcontentloaded' })
-  await upload(page).setInputFiles(example('banana'))
-  await expect(page.locator('.box-banana')).toBeVisible({ timeout: 60000 })
-  releaseCatalog()
-  await expect(page.getByText('ĞÑ†ĞµĞ½ĞºĞ° â‰ˆ 118 Ğ³')).toBeVisible()
-  await expect(field(page, 'Ğ‘Ğ°Ğ½Ğ°Ğ½')).toHaveValue('')
-  await field(page, 'Ğ‘Ğ°Ğ½Ğ°Ğ½').fill('77')
-  await page.getByRole('button', { name: 'ĞĞ¾Ğ²Ñ‹Ğ¹ ÑĞ½Ğ¸Ğ¼Ğ¾Ğº' }).click()
-  await upload(page).setInputFiles(example('apple'))
-  await expect(page.getByText('ĞÑ†ĞµĞ½ĞºĞ° â‰ˆ 182 Ğ³')).toBeVisible()
-  await expect(field(page, 'Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾')).toHaveValue('')
-  await expect(field(page, 'Ğ‘Ğ°Ğ½Ğ°Ğ½')).toHaveCount(0)
-})
+]ØZ]İÛ›ØYY
+KœİYÙÙ\İYš[[˜[YJ
+JKÓX]Ú
+™]È™YÑ^
+	×‰È
+È›Ü›X]
+È	É	Ë	ÚIÊJBˆBˆ]ØZ]X[ÙË™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô%4/´,t,4,´.4`´c4/ô/´`4a´.4cˆ4/ô/ˆ4`t/t.4/4.´`ÉÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK™Ù]U^
+	ô'´a´-t/t.´,8¢bNˆ4,ÉÊJKĞ™Uš\ÚX›J
+Bˆ]ØZ]^Xİ
+šY[
+YÙK	ô+ô,t.ô/´.´/‰ÊJKÒ]™U˜[YJ	ÉÊBˆ]ØZ]šY[
+YÙK	ô+ô,t.ô/´.´/‰ÊK™š[
+	ÌL	ÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4/ô/´`4a´.4c‰ÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë™[K[\İ	ÊJKĞÛÛZ[•^
+	ÌL4,ÉÊBˆ]ØZ]YÙK™Ù]U^
+	ô+t.´`t/ô/´`4`ˆ4`t/t.4/4.´/´,‰ËÈ^XİˆYHJK˜ÛXÚÊ
+Bˆ›Üˆ
+ÛÛœİ›Ü›X]ÙˆÉĞÔÕ‰Ë	Ò”ÓÓ‰×JHÂˆÛÛœİİÛ›ØYYHYÙKØZ]›Ü‘]™[
+	ÙİÛ›ØY	ÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Û[šÉËÈ˜[YNˆ	ô(t.´,4aô,4`´c	È
+È›Ü›X]JK˜ÛXÚÊ
+Bˆ^Xİ
 
-test('Ğ¡Ñ‚Ğ°Ñ€Ğ°Ñ ÑĞ¼ĞµÑˆĞ°Ğ½Ğ½Ğ°Ñ Ğ·Ğ°Ğ¿Ğ¸ÑÑŒ ÑĞ¾Ñ…Ñ€Ğ°Ğ½ÑĞµÑ‚ Ğ´Ğ¾Ğ±Ğ°Ğ²Ğ»ĞµĞ½Ğ½Ñ‹Ğ¹ Ğ²Ñ€ÑƒÑ‡Ğ½ÑƒÑ Ğ²Ğ¸Ğ´ Ğ¸ Ğ¸ÑÑ…Ğ¾Ğ´Ğ½ÑƒÑ Ğ´Ğ°Ñ‚Ñƒ ÑĞ½Ğ¸Ğ¼ĞºĞ°', async ({
-  page,
-}, info) => {
-  const [day, nextDay] =
-    info.project.name === 'mobile' ? ['2026-02-14', '2026-02-15'] : ['2026-02-12', '2026-02-13']
-  const scan = await page.request.post('/api/scan', {
-    multipart: {
-      file: {
-        name: 'banana.jpg',
-        mimeType: 'image/jpeg',
-        buffer: await readFile(example('banana')),
-      },
-    },
-  })
-  expect(scan.ok()).toBe(true)
-  const scene = await scan.json()
-  expect(scene.counts).toEqual({ apple: 0, banana: 1, pear: 0, orange: 0 })
-  const saved = await page.request.post('/api/diary', {
-    data: {
-      grams: { apple: 50, banana: 100 },
-      date: day,
-      save_scene: { scan_id: scene.id, date: day },
-    },
-  })
-  expect(saved.ok()).toBe(true)
-  const entry = await saved.json()
-  await page.goto('/#diary')
-  await page.getByLabel('Ğ”Ğ°Ñ‚Ğ° Ğ´Ğ½ĞµĞ²Ğ½Ğ¸ĞºĞ°').fill(day)
-  await page.getByRole('button', { name: 'Ğ˜Ğ·Ğ¼ĞµĞ½Ğ¸Ñ‚ÑŒ Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ñ' }).click()
-  await expect(field(page, 'Ğ¯Ğ±Ğ»Ğ¾ĞºĞ¾')).toHaveValue('50')
-  await expect(field(page, 'Ğ‘Ğ°Ğ½Ğ°Ğ½')).toHaveValue('100')
-  await expect(field(page, 'Ğ“Ñ€ÑƒÑˆĞ°')).toHaveCount(0)
-  await page.getByLabel('Ğ”Ğ°Ñ‚Ğ° Ğ¿Ğ¾Ñ€Ñ†Ğ¸Ğ¸').fill(nextDay)
-  await page.getByRole('button', { name: 'Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ Ğ¸Ğ·Ğ¼ĞµĞ½ĞµĞ½Ğ¸Ñ' }).click()
-  await expect(page.locator('.entry-list article')).toContainText('115 ĞºĞºĞ°Ğ»')
-  const persisted = await (await page.request.get('/api/diary?date=' + nextDay)).json()
-  expect(persisted[0]).toMatchObject({
-    id: entry.id,
-    grams: { apple: 50, banana: 100 },
-    scene_id: scene.id,
-  })
-  await page.getByLabel('Ğ”Ğ°Ñ‚Ğ° Ğ´Ğ½ĞµĞ²Ğ½Ğ¸ĞºĞ°').fill(day)
-  await page.locator('.saved-image-row').click()
-  await expect(page.getByRole('dialog').locator('.box-banana')).toHaveCount(1)
-})
+]ØZ]İÛ›ØYY
+KœİYÙÙ\İYš[[˜[YJ
+JKĞ™J	ÙœZ][œËZ\İÜK‰È
+È›Ü›X]ÓİÙ\Ø\ÙJ
+JBˆBˆ]ØZ]š]ÊYÙJBŸJB‚\İ
+	ô'ô`ô`t`´/´.H‘È4-4,4dt`ˆ4/ô/´,´`´/´`4.4`´c4`t.´,4/t.4`4/´,´,4/t.4-H4.4`t/´at`4,4/t.4`´c4/ô`ô`t`´`ôcˆ4`ta´-t/t`ÉË\Ş[˜È
+ÈYÙHJHOˆÂˆ]ØZ]YÙK™ÛİÊ	ËÈÜØØ[›™\‰ÊBˆÛÛœİ›[šÈH]ØZ]YÙK™]˜[X]J
+
+HOˆÂˆÛÛœİÈHØİ[Y[˜Ü™X]Q[[Y[
+	ØØ[˜\ÉÊBˆËÚYHˆËšZYÚHLŒˆÛÛœİİHË™Ù]ÛÛ^
+	Ì™	ÊHBˆİ™š[İ[HH	İÚ]IÂˆİ™š[™Xİ
+LŒ
+Bˆ™]\›ˆËÑ]UT“
+	Ú[XYÙKÜ™ÉÊKœÜ]
+	Ë	ÊVÌWBˆJBˆ]ØZ]\ØY
+YÙJKœÙ][œ]š[\ÊÂˆ˜[YNˆ	Ø›[šËYš^\™Kœ™ÉËˆZ[YU\Nˆ	Ú[XYÙKÜ™ÉËˆY™™\ˆY™™\‹™œ›ÛJ›[šË	Ø˜\ÙM	ÊKˆJBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	ÚXY[™ÉËÈ˜[YNˆ	ô)4`4`ô.´`´bÈ4/t-H4/t,4.t-4-t/tbÉÈJJKĞ™Uš\ÚX›JÂˆ[Y[İ]ˆŒˆJBˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë›X\ÜËYšY[[œ]	ÊJKÒ]™PÛİ[
+
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë›Øš™Xİ\›İÉÊJKÒ]™PÛİ[
+
+Bˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4/ô/´`4a´.4c‰ÈJJKÒ]™PÛİ[
+
+Bˆ]ØZ]YÙK™Ù]U^
+	ô(t/´at`4,4/t.4`´c4`´/´.ôc4.´/ˆ4`t/t.4/4/´.‰ËÈ^XİˆYHJK˜ÛXÚÊ
+Bˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4`t/t.4/4/´.‰Ë^XİˆYHJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK™Ù]U^
+	ô(t/t.4/4/´.ˆ4`t/´at`4,4/tdt/IÊJKĞ™Uš\ÚX›J
+BˆÛÛœİ\›H]ØZ]YÙK™Ù]T›ÛJ	Û[šÉËÈ˜[YNˆ	ô(t.´,4aô,4`´cÔÕ‰ÈJK™Ù]]šX]J	Ú™Y‰ÊBˆÛÛœİ^H]ØZ]
+]ØZ]YÙKœ™\]Y\İ™Ù]
+\›JJK^
+
+Bˆ^Xİ
+^
+KĞÛÛZ[Š	Ø›[šËYš^\™Kœ™ÉÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô'ô/´/ô`4/´,t/´,´,4`´c4-tbtdH4`4,4-ÉÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	ÚXY[™ÉËÈ˜[YNˆ	ô%4/´,t,4,´c4`´-H4`t/t.4/4/´.‰ÈJJKĞ™Uš\ÚX›J
+Bˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/tcô`´c4a4/´`´/‰ÈJJKĞ™Q[˜X›Y
+
+BŸJB‚\İ
+	ô%4,´,4cô,t.ô/´.´,4.4,t,4/t,4/Nˆ4`t`4-t-4/tcôcÈ4/4,4`t`t,4/ô`4,4,´.´,4&´$t%´(È4.4`t/´at`4,4/t-t/t.4-H4/t,4`t`´/´côbt-t.H4`ta´-t/tbÉË\Ş[˜È
+ÂˆYÙKŸK[™›ÊHOˆÂˆ]ØZ]YÙK™ÛİÊ	ËÈÜØØ[›™\‰ÊBˆ]ØZ]\ØY
+YÙJKœÙ][œ]š[\Ê]ØZ]Z^YİÊYÙJJBˆÛÛœİ\HHšY[
+YÙK	ô+ô,t.ô/´.´/‰ÊKˆ˜[˜[˜HHšY[
+YÙK	ô$t,4/t,4/IÊBˆ]ØZ]^Xİ
+YÙK™Ù]U^
+	ô'´a´-t/t.´,8¢bÍ4,ÉÊJKĞ™Uš\ÚX›JÈ[Y[İ]ˆŒJBˆ]ØZ]^Xİ
+YÙK™Ù]U^
+	ô'´a´-t/t.´,8¢bLN4,ÉÊJKĞ™Uš\ÚX›J
+Bˆ]ØZ]^Xİ
+\JKÒ]™U˜[YJ	ÉÊBˆ]ØZ]^Xİ
+˜[˜[˜JKÒ]™U˜[YJ	ÉÊBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4/ô/´`4a´.4c‰ÈJJKĞ™Q\ØX›Y
+
+Bˆ]ØZ]^Xİ
+šY[
+YÙK	ô$ô`4`ôb4,	ÊJKÒ]™PÛİ[
+
+Bˆ]ØZ]^Xİ
+šY[
+YÙK	ô$4/ô-t.ôc4`t.4/IÊJKÒ]™PÛİ[
+
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë˜›ŞX\IÊJKÒ]™PÛİ[
+ŠBˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë˜›ŞX˜[˜[˜IÊJKÒ]™PÛİ[
+JBˆ]ØZ]^Xİ
+YÙK™Ù]SX™[
+	ô'´,tbt,4cÈ4.´,4.ô/´`4.4.t/t/´`t`´c	ÊJKÒ]™U^
+	ø %	ÊBˆYˆ
+[™›Ëœ›Ú™Xİ›˜[YHOOH	Û[Øš[IÊHÂˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô&ˆ4/ô/´`4a´.4.	ÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	ÚXY[™ÉËÈ˜[YNˆ	ô$´,4b4,4/ô/´`4a´.4cÉÈJJKĞ™Q›Øİ\ÙY
+
+BˆBˆ›Üˆ
+ÛÛœİ˜[YHÙˆÉËL‰Ë	Ó˜S‰Ë	ÌYN	Ë	ÌLIË	ÌI×JHÂˆ]ØZ]\K™š[
+˜[YJBˆ]ØZ]^Xİ
+\JKÒ]™P]šX]J	Ø\šXKZ[˜[Y	Ë	İYIÊBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4/ô/´`4a´.4c‰ÈJJKĞ™Q\ØX›Y
+
+BˆBˆ]ØZ]\K™š[
+	Ì	ÊBˆ]ØZ]˜[˜[˜K™š[
+	ÉÊBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4/ô/´`4a´.4c‰ÈJJKĞ™Q\ØX›Y
+
+Bˆ]ØZ]\K™š[
+	ÍLIÊBˆ]ØZ]˜[˜[˜K™š[
+	ÌŒ	ÊBˆ]ØZ]^Xİ
+YÙK™Ù]SX™[
+	ô'´,tbt,4cÈ4.´,4.ô/´`4.4.t/t/´`t`´c	ÊJKÒ]™U^
+	ÌŒˆ4.´.´,4.ÉÊBˆ]ØZ]\K™š[
+	ÍL	ÊBˆ]ØZ]^Xİ
+YÙK™Ù]SX™[
+	ô'´,tbt,4cÈ4.´,4.ô/´`4.4.t/t/´`t`´c	ÊJKÒ]™U^
+	ÌŒ4.´.´,4.ÉÊBˆ]ØZ]^Xİ
+YÙK™Ù]SX™[
+	ô+t/t-t`4,ô.4cÎˆ4+ô,t.ô/´.´/‰ÊJKĞÛÛZ[•^
+	Ìˆ4.´.´,4.ÉÊBˆ]ØZ]YÙK™Ù]U^
+	ô&´.ô-t`´aô,4`´.´,4`t,4at,4`4,4,´.4`´,4/4.4/tbÈ4.4/4.4/t-t`4,4.ôbÉËÈ^XİˆYHJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë›]šY[[\İ	ÊJKĞÛÛZ[•^
+	ÍÍKH4/4,ÉÊBˆÛÛœİ^HH[™›Ëœ›Ú™Xİ›˜[YHOOH	Û[Øš[IÈÈ	ÌŒ‹LËLM	Èˆ	ÌŒ‹LËLMIÂˆ]ØZ]YÙK™Ù]SX™[
+	ô%4,4`´,4/ô/´`4a´.4.	ÊK™š[
+^JBˆ]ØZ]š]ÊYÙJBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4/ô/´`4a´.4c‰ÈJK˜ÛXÚÊ
+BˆÛÛœİYX[HYÙK›ØØ]ÜŠ	Ë™[K[\İ\XÛIÊBˆ]ØZ]^Xİ
+YX[
+KÒ]™PÛİ[
+JBˆ]ØZ]^Xİ
+YX[
+KĞÛÛZ[•^
+	ÌŒ4.´.´,4.ÉÊBˆÛÛœİX\HH\Ş[˜È
+
+HOˆ
+]ØZ]YÙKœ™\]Y\İ™Ù]
+	ËØ\KÙX\OÙ]OIÈ
+È^JJKšœÛÛŠ
+BˆÛÛœİÙ[WHH]ØZ]X\J
+Bˆ^Xİ
+[K™Ü˜[\ÊKÑ\]X[
+È\NˆL˜[˜[˜NˆŒJBˆ^Xİ
+[Kİ[ÊKÓX]ÚØš™Xİ
+ÂˆØØ[ˆŒˆ›İZ[ˆ‹ŒÌKˆ˜]ˆÍKˆØ\˜œÎˆL‹NKˆšX™\ˆ‹ˆJBˆÛÛœİ\›H	ËØ\KÙ^ÜÚœÛÛÜØÙ[™WÚYIÈ
+È[KœØÙ[™WÚYˆÛÛœİØÙ[™HH]ØZ]
+]ØZ]YÙKœ™\]Y\İ™Ù]
+\›
+JK^
+
+Bˆ^Xİ
+”ÓÓ‹œ\œÙJØÙ[™JVÌK˜Ûİ[ÊKÑ\]X[
+È\Nˆ‹˜[˜[˜NˆKX\ˆÜ˜[™ÙNˆJBˆ]ØZ]YÙKœ™[ØY
+
+Bˆ]ØZ]YÙK™Ù]SX™[
+	ô%4,4`´,4-4/t-t,´/t.4.´,	ÊK™š[
+^JBˆ]ØZ]YX[™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô&4-ô/4-t/t.4`´c4/ô/´`4a´.4c‰ÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+\JKÒ]™U˜[YJ	ÍL	ÊBˆ]ØZ]^Xİ
+šY[
+YÙK	ô$ô`4`ôb4,	ÊJKÒ]™PÛİ[
+
+Bˆ]ØZ]˜[˜[˜K™š[
+	ÌL	ÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4.4-ô/4-t/t-t/t.4cÉÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YX[
+KĞÛÛZ[•^
+	ÌLMH4.´.´,4.ÉÊBˆ^Xİ
+
+]ØZ]X\J
+JVÌKšY
+KĞ™J[KšY
+Bˆ^Xİ
+]ØZ]
+]ØZ]YÙKœ™\]Y\İ™Ù]
+\›
+JK^
+
+JKĞ™JØÙ[™JBˆ]ØZ]YX[™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(ô-4,4.ô.4`´c4/ô/´`4a´.4c‰ÈJK˜ÛXÚÊ
+Bˆ]ØZ]YÙK™Ù]T›ÛJ	ÙX[ÙÉÊK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô'´`´/4-t/t,	ÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YX[
+KÒ]™PÛİ[
+JBˆ]ØZ]YX[™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(ô-4,4.ô.4`´c4/ô/´`4a´.4c‰ÈJK˜ÛXÚÊ
+Bˆ]ØZ]YÙK™Ù]T›ÛJ	ÙX[ÙÉÊK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(ô-4,4.ô.4`´c	Ë^XİˆYHJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YX[
+KÒ]™PÛİ[
+
+Bˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	ËœØ]™YZ[XYÙK\›İÉÊJKĞÛÛZ[•^
+	ÛZ^YšœÉÊBŸJB‚\İ
+	ô't-t-4/´`t`´`ô/ô/tbô.H4`t/ô`4,4,´/´aô/t.4.ˆ4,t.ô/´.´.4`4`ô-t`ˆ4`t/´at`4,4/t-t/t.4-H4/ô/´`4a´.4.	Ë\Ş[˜È
+ÈYÙHJHOˆÂˆ]ØZ]YÙKœ›İ]J	ÊŠ‹Ø\KÙœZ]ÉË
+›İ]JHO‚ˆ›İ]K™[š[
+Èİ]\ÎˆLËœÛÛˆÈ]Z[ˆ	ô(t/ô`4,4,´/´aô/t.4.ˆ4/t-t-4/´`t`´`ô/ô-t/IÈHJKˆ
+Bˆ]ØZ]YÙK™ÛİÊ	ËÈÙX\IÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô%ô,4/ô.4`t,4`´c4/ô/´`4a´.4c‰ÈJK˜ÛXÚÊ
+BˆÛÛœİX[ÙÈHYÙK™Ù]T›ÛJ	ÙX[ÙÉÊBˆ]ØZ]^Xİ
+X[ÙË™Ù]T›ÛJ	Ø[\	ÊJKĞÛÛZ[•^
+	ô(4,4`taôdt`ˆ4/t-t-4/´`t`´`ô/ô-t/IÊBˆ]ØZ]^Xİ
+X[ÙË™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4/ô/´`4a´.4c‰ÈJJKÒ]™PÛİ[
+
+Bˆ]ØZ]^Xİ
+X[ÙÊK››İĞÛÛZ[•^
+	Ì4.´.´,4.ÉÊBŸJB‚\İ
+	ô'ô/´-ô-4/t.4.H4/´`´,´-t`ˆ4`t/ô`4,4,´/´aô/t.4.´,4.4/ô/´,´`´/´`4/t/´-H4`t.´,4/t.4`4/´,´,4/t.4-H4/t-H4/ô-t`4-t/t/´`tcô`ˆ4`t`´,4`4bô-H4/4,4`t`tbÉË\Ş[˜È
+ÂˆYÙKŸJHOˆÂˆ]™[X\ÙPØ][ÙÈNˆ
+
+HOˆ›ÚYˆÛÛœİØZ]H™]È›ÛZ\ÙO›ÚYŠ
+™\ÛÛ™JHOˆÂˆ™[X\ÙPØ][ÙÈH™\ÛÛ™BˆJBˆ]ØZ]YÙKœ›İ]J	ÊŠ‹Ø\KÙœZ]ÉË\Ş[˜È
+›İ]JHOˆÂˆ]ØZ]ØZ]ˆ]ØZ]›İ]K˜ÛÛ[YJ
+BˆJBˆ]ØZ]YÙK™ÛİÊ	ËÈÜØØ[›™\‰ËÈØZ][[ˆ	ÙÛXÛÛ[ØYY	ÈJBˆ]ØZ]\ØY
+YÙJKœÙ][œ]š[\Ê^[\J	Ø˜[˜[˜IÊJBˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë˜›ŞX˜[˜[˜IÊJKĞ™Uš\ÚX›JÈ[Y[İ]ˆŒJBˆ™[X\ÙPØ][ÙÊ
+Bˆ]ØZ]^Xİ
+YÙK™Ù]U^
+	ô'´a´-t/t.´,8¢bLN4,ÉÊJKĞ™Uš\ÚX›J
+Bˆ]ØZ]^Xİ
+šY[
+YÙK	ô$t,4/t,4/IÊJKÒ]™U˜[YJ	ÉÊBˆ]ØZ]šY[
+YÙK	ô$t,4/t,4/IÊK™š[
+	ÍÍÉÊBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô't/´,´bô.H4`t/t.4/4/´.‰ÈJK˜ÛXÚÊ
+Bˆ]ØZ]\ØY
+YÙJKœÙ][œ]š[\Ê^[\J	Ø\IÊJBˆ]ØZ]^Xİ
+YÙK™Ù]U^
+	ô'´a´-t/t.´,8¢bNˆ4,ÉÊJKĞ™Uš\ÚX›J
+Bˆ]ØZ]^Xİ
+šY[
+YÙK	ô+ô,t.ô/´.´/‰ÊJKÒ]™U˜[YJ	ÉÊBˆ]ØZ]^Xİ
+šY[
+YÙK	ô$t,4/t,4/IÊJKÒ]™PÛİ[
+
+BŸJB‚\İ
+	ô(t`´,4`4,4cÈ4`t/4-tb4,4/t/t,4cÈ4-ô,4/ô.4`tc4`t/´at`4,4/tcô-t`ˆ4-4/´,t,4,´.ô-t/t/tbô.H4,´`4`ôaô/t`ôcˆ4,´.4-4.4.4`tat/´-4/t`ôcˆ4-4,4`´`È4`t/t.4/4.´,	Ë\Ş[˜È
+ÂˆYÙKŸK[™›ÊHOˆÂˆÛÛœİÙ^K™^^WHBˆ[™›Ëœ›Ú™Xİ›˜[YHOOH	Û[Øš[IÈÈÉÌŒ‹L‹LM	Ë	ÌŒ‹L‹LMI×HˆÉÌŒ‹L‹LL‰Ë	ÌŒ‹L‹LLÉ×BˆÛÛœİØØ[ˆH]ØZ]YÙKœ™\]Y\İœÜİ
+	ËØ\KÜØØ[‰ËÂˆ][\\ˆÂˆš[NˆÂˆ˜[YNˆ	Ø˜[˜[˜KšœÉËˆZ[YU\Nˆ	Ú[XYÙKÚœYÉËˆY™™\ˆ]ØZ]™XYš[J^[\J	Ø˜[˜[˜IÊJKˆKˆKˆJBˆ^Xİ
+ØØ[‹›ÚÊ
+JKĞ™JYJBˆÛÛœİØÙ[™HH]ØZ]ØØ[‹šœÛÛŠ
+Bˆ^Xİ
+ØÙ[™K˜Ûİ[ÊKÑ\]X[
+È\Nˆ˜[˜[˜NˆKX\ˆÜ˜[™ÙNˆJBˆÛÛœİØ]™YH]ØZ]YÙKœ™\]Y\İœÜİ
+	ËØ\KÙX\IËÂˆ]NˆÂˆÜ˜[\ÎˆÈ\NˆL˜[˜[˜NˆLKˆ]Nˆ^KˆØ]™WÜØÙ[™NˆÈØØ[—ÚYˆØÙ[™KšY]Nˆ^HKˆKˆJBˆ^Xİ
+Ø]™Y›ÚÊ
+JKĞ™JYJBˆÛÛœİ[HH]ØZ]Ø]™YšœÛÛŠ
+Bˆ]ØZ]YÙK™ÛİÊ	ËÈÙX\IÊBˆ]ØZ]YÙK™Ù]SX™[
+	ô%4,4`´,4-4/t-t,´/t.4.´,	ÊK™š[
+^JBˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô&4-ô/4-t/t.4`´c4/ô/´`4a´.4c‰ÈJK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+šY[
+YÙK	ô+ô,t.ô/´.´/‰ÊJKÒ]™U˜[YJ	ÍL	ÊBˆ]ØZ]^Xİ
+šY[
+YÙK	ô$t,4/t,4/IÊJKÒ]™U˜[YJ	ÌL	ÊBˆ]ØZ]^Xİ
+šY[
+YÙK	ô$ô`4`ôb4,	ÊJKÒ]™PÛİ[
+
+Bˆ]ØZ]YÙK™Ù]SX™[
+	ô%4,4`´,4/ô/´`4a´.4.	ÊK™š[
+™^^JBˆËÈHØ[ÜšY\È\™H[˜Ú[™ÙYˆØZ][™È›ÜˆZ\ˆ^Ø[ˆX]ÚHÛX\H›İË‚ˆÛÛœİ\]HHYÙKØZ]›Ü”™\ÜÛœÙJˆ
+™\ÜÛœÙJHOˆ™\ÜÛœÙKœ™\]Y\İ
+
+K›Y]Ù
+
+HOOH	ÔU	È	‰‚ˆ™]ÈT“
+™\ÜÛœÙK\›
+
+JKœ]˜[YHOOH	ËØ\KÙX\KÉÈ
+È[KšYˆ
+Bˆ]ØZ]YÙK™Ù]T›ÛJ	Ø]Û‰ËÈ˜[YNˆ	ô(t/´at`4,4/t.4`´c4.4-ô/4-t/t-t/t.4cÉÈJK˜ÛXÚÊ
+Bˆ^Xİ
+
+]ØZ]\]JK›ÚÊ
+JKĞ™JYJBˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	ÙX[ÙÉÊJKÒ]™PÛİ[
+
+Bˆ]ØZ]^Xİ
+YÙK™Ù]SX™[
+	ô%4,4`´,4-4/t-t,´/t.4.´,	ÊJKÒ]™U˜[YJ™^^JBˆ]ØZ]^Xİ
+YÙK›ØØ]ÜŠ	Ë™[K[\İ\XÛIÊJKĞÛÛZ[•^
+	ÌLMH4.´.´,4.ÉÊBˆÛÛœİ\œÚ\İYH]ØZ]
+]ØZ]YÙKœ™\]Y\İ™Ù]
+	ËØ\KÙX\OÙ]OIÈ
+È™^^JJKšœÛÛŠ
+Bˆ^Xİ
+\œÚ\İYÌJKÓX]ÚØš™Xİ
+ÂˆYˆ[KšYˆÜ˜[\ÎˆÈ\NˆL˜[˜[˜NˆLKˆØÙ[™WÚYˆØÙ[™KšYˆJBˆ]ØZ]YÙK™Ù]SX™[
+	ô%4,4`´,4-4/t-t,´/t.4.´,	ÊK™š[
+^JBˆ]ØZ]YÙK›ØØ]ÜŠ	ËœØ]™YZ[XYÙK\›İÉÊK˜ÛXÚÊ
+Bˆ]ØZ]^Xİ
+YÙK™Ù]T›ÛJ	ÙX[ÙÉÊK›ØØ]ÜŠ	Ë˜›ŞX˜[˜[˜IÊJKÒ]™PÛİ[
+JBŸJB

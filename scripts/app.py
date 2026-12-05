@@ -1,411 +1,239 @@
-"""Install and control a single local FruitLens server."""
-import argparse
-from contextlib import closing
-from http.client import HTTPConnection, HTTPException
-import errno
-import hashlib
-from importlib.metadata import PackageNotFoundError, version
-import json
-import os
-from pathlib import Path
-import platform
-import re
-import shutil
-import socket
-import sqlite3
-import subprocess
-import sys
-import time
-from uuid import uuid4
-import venv
+šGb­Æ§‹\­æ­yØ«yËh¯/á¢g¿z
++ıÆœ…ïè†l³²^iÚ'—'â•ë2²×¦®gz-­é¨½ïá¢g¿z
++ÿ7(š—nš—ŞvŠÚ±æ¹õšv‰åÉø¥zÌ¬µéˆˆˆ’[œİ[[™ÛÛ›ÛHÚ[™ÛHØØ[œZ][œÈÙ\™\‹ˆˆˆ‚š[\Ü\™Ü\œÙB™œ›ÛHÛÛ^Xˆ[\ÜÛÜÚ[™Â™œ›ÛH˜ÛY[[\ÜÛÛ›™Xİ[Û‹^Ù\[Û‚š[\Ü\œ››Âš[\Ü\ÚX‚™œ›ÛH[\ÜX‹›Y]Y]H[\ÜXÚØYÙS›İ›İ[™\œ›Ü‹™\œÚ[Û‚š[\ÜœÛÛ‚š[\ÜÜÂ™œ›ÛH]Xˆ[\Ü]š[\Ü]›Ü›Bš[\Ü™Bš[\ÜÚ][š[\ÜÛØÚÙ]š[\ÜÜ[]LÂš[\ÜİXœ›ØÙ\ÜÂš[\ÜŞ\Âš[\Ü[YB™œ›ÛH]ZY[\Ü]ZYš[\Ü™[‚‚”“ÓÕH]
+×Ùš[W×ÊKœ™\ÛÛ™J
+Kœ\™[ÖÌWB‘S•ˆH“ÓÕÈ‹™[‹X\‚”UÓˆHS•ˆÈ
+”ØÜš\ËÜ]Û‹™^HˆYˆÜË›˜[YHOH›ˆ[ÙH˜š[‹Ü]ÛˆŠB”•S•SQHH“ÓÕÈœ[[YH‚”ÕUHH•S•SQHÈ˜\\Ù\™\‹šœÛÛˆ‚”‘PQHH•S•SQHÈ˜\\™XYH‚”ÕÔH•S•SQHÈ˜\\İÜ‚“ÑÈH•S•SQHÈ˜\›ÙÈ‚’ÔÕHŒLËŒŒŒH‚•SQSÕUHŒ‚‚”ÕSTHS•ˆÈ‹™œZ][œËZ[œİ[‚’S”ÕSS‘ÈHS•ˆÈ‹™œZ][œËZ[œİ[[™È‚‚‚™Yˆ[œİ[Ùš[™Ù\œš[
 
-ROOT = Path(__file__).resolve().parents[1]
-ENV = ROOT / ".venv-app"
-PYTHON = ENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-RUNTIME = ROOT / "runtime"
-STATE = RUNTIME / "app-server.json"
-READY = RUNTIME / "app-ready"
-STOP = RUNTIME / "app-stop"
-LOG = RUNTIME / "app.log"
-HOST = "127.0.0.1"
-TIMEOUT = 60
+N‚ˆš[\ÈHÔ“ÓÕÈ]›Üˆ][ˆ
+œ™\]Z\™[Y[Ë‹˜˜XÚÙ[™Ü™\]Z\™[Y[Ë‹˜ÛÛœİ˜Z[Ë‹\İËÜ™\]Z\™[Y[ËŠWBˆœ›Û[™H“ÓÕÈ™œ›Û[™‚ˆš[\Ë™^[™
+]›Üˆ][ˆœ›Û[™š]\™\Š
+HYˆ]š\×Ùš[J
+JBˆš[\Ë˜\[™
+œ›Û[™È\İËÜXÚØYÙKšœÛÛˆŠBˆ›Üˆ›Û\ˆ[ˆ
+œX›XÈ‹œÜ˜ÈŠN‚ˆš[\Ë™^[™
+]›Üˆ][ˆ
+œ›Û[™È›Û\ŠKœ™ÛØŠŠˆŠHYˆ]š\×Ùš[J
+JBˆYÙ\İH\ÚX‹œÚLMŠ
+Bˆ›Üˆ][ˆÛÜY
+š[\ÊN‚ˆYÙ\İ\]JİŠ]œ™[]]™WİÊ“ÓÕ
+JK™[˜ÛÙJ
+H
+Èˆ—ŠBˆYÙ\İ\]J\ÚX‹œÚLMŠ]œ™XYØ]\Ê
+JK™YÙ\İ
 
+JBˆ™]\›ˆYÙ\İš^YÙ\İ
 
-STAMP = ENV / ".fruitlens-install"
-INSTALLING = ENV / ".fruitlens-installing"
+B‚‚™Yˆ™\\™Y
 
+N‚ˆ\İH“ÓÕÈ™œ›Û[™Ù\İ‚ˆ[™^H\İÈš[™^š[‚ˆYˆS”ÕSS‘Ë™^\İÊ
+HÜˆ›İ[™^š\×Ùš[J
+N‚ˆ™]\›ˆ˜[ÙBˆ\ÜÙ]ÈH™K™š[™[
+‰ÊÎœÜ˜ß™YŠOH‹Ê\ÜÙ]ËÖ×ˆ—JÊH‰Ë[™^œ™XYİ^
 
-def install_fingerprint():
-    files = [ROOT / path for path in ("requirements.txt", "backend/requirements.txt", "constraints.txt")]
-    frontend = ROOT / "frontend"
-    files.extend(path for path in frontend.iterdir() if path.is_file())
-    files.append(frontend / "tests/package.json")
-    for folder in ("public", "src"):
-        files.extend(path for path in (frontend / folder).rglob("*") if path.is_file())
-    digest = hashlib.sha256()
-    for path in sorted(files):
-        digest.update(str(path.relative_to(ROOT)).encode() + b"\0")
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
-    return digest.hexdigest()
+JBˆYˆ›İ\ÜÙ]ÈÜˆ›İ[
 
+\İÈ\ÜÙ]
+Kš\×Ùš[J
+H›Üˆ\ÜÙ][ˆ\ÜÙ]ÊN‚ˆ™]\›ˆ˜[ÙBˆN‚ˆœ›ÛHXÚØYÚ[™Ëœ™\]Z\™[Y[È[\Ü™\]Z\™[Y[ˆ›Üˆ][ˆ
+œ™\]Z\™[Y[Ë‹˜˜XÚÙ[™Ü™\]Z\™[Y[Ë‹\İËÜ™\]Z\™[Y[ËŠN‚ˆ›Üˆ[™H[ˆ
+“ÓÕÈ]
+Kœ™XYİ^
 
-def prepared():
-    dist = ROOT / "frontend/dist"
-    index = dist / "index.html"
-    if INSTALLING.exists() or not index.is_file():
-        return False
-    assets = re.findall(r'(?:src|href)="/(assets/[^"]+)"', index.read_text())
-    if not assets or not all((dist / asset).is_file() for asset in assets):
-        return False
-    try:
-        from packaging.requirements import Requirement
-        for path in ("requirements.txt", "backend/requirements.txt"):
-            for line in (ROOT / path).read_text().splitlines():
-                if not line or line.startswith(("#", "-r ")):
-                    continue
-                req = Requirement(line)
-                if version(req.name) not in req.specifier:
-                    return False
-    except (ImportError, PackageNotFoundError):
-        return False
-    fingerprint = install_fingerprint()
-    if STAMP.is_file():
-        return STAMP.read_text().strip() == fingerprint
-    # Adopt a working installation from the previous launcher without running an installer.
-    if subprocess.run([PYTHON, "-m", "pip", "check"], stdout=subprocess.DEVNULL).returncode:
-        return False
-    STAMP.write_text(fingerprint)
-    return True
+KœÜ][™\Ê
+N‚ˆYˆ›İ[™HÜˆ[™Kœİ\İÚ]
 
+ˆÈ‹‹\ˆŠJN‚ˆÛÛ[YBˆ™\HH™\]Z\™[Y[
+[™JBˆYˆ™\œÚ[ÛŠ™\K›˜[YJH›İ[ˆ™\KœÜXÚYšY\‚ˆ™]\›ˆ˜[ÙBˆ^Ù\
+[\Ü\œ›Ü‹XÚØYÙS›İ›İ[™\œ›ÜŠN‚ˆ™]\›ˆ˜[ÙBˆš[™Ù\œš[H[œİ[Ùš[™Ù\œš[
 
-def prepare_model():
-    from ml.detector import selected_release
-    if not selected_release():
-        from ml.download import prepare_starter
-        prepare_starter(ROOT / "ml/config.json")
-    from backend.main import warm_detector
-    warm_detector()
+BˆYˆÕSTš\×Ùš[J
+N‚ˆ™]\›ˆÕSTœ™XYİ^
 
+Kœİš\
 
-def install_environment():
-    if sys.version_info[:2] != (3, 12):
-        raise RuntimeError("Ğ”Ğ»Ñ ÑƒÑÑ‚Ğ°Ğ½Ğ¾Ğ²ĞºĞ¸ Ğ·Ğ°Ğ¿ÑƒÑÑ‚Ğ¸Ñ‚Ğµ ĞºĞ¾Ğ¼Ğ°Ğ½Ğ´Ñƒ Ñ Python 3.12.")
-    npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
-    if npm is None:
-        raise RuntimeError("Ğ£ÑÑ‚Ğ°Ğ½Ğ¾Ğ²Ğ¸Ñ‚Ğµ Node.js Ğ¸ npm.")
+HOHš[™Ù\œš[ˆÈYÜHÛÜšÚ[™È[œİ[][Ûˆœ›ÛHH™]š[İ\È][˜Ú\ˆÚ]İ][›š[™È[ˆ[œİ[\‹‚ˆYˆİXœ›ØÙ\ÜËœ[ŠÔUÓ‹‹[H‹œ\‹˜ÚXÚÈ—Kİİ]\İXœ›ØÙ\ÜË‘U“•S
+Kœ™]\›˜ÛÙN‚ˆ™]\›ˆ˜[ÙBˆÕSTÜš]Wİ^
+š[™Ù\œš[
+Bˆ™]\›ˆYB‚‚™Yˆ™\\™WÛ[Ù[
 
-    if not PYTHON.is_file():
-        venv.EnvBuilder(with_pip=True).create(ENV)
-    INSTALLING.touch()
-    pip = [str(PYTHON), "-m", "pip", "install"]
-    # On Linux and Windows x86-64, a GPU wheel also satisfies an unqualified == pin.
-    x86_64 = platform.machine().lower() in {"x86_64", "amd64"}
-    cpu = "+cpu" if x86_64 and sys.platform in {"linux", "win32"} else ""
-    subprocess.run([*pip, "--no-deps", "--index-url", "https://download.pytorch.org/whl/cpu",
-                    f"torch==2.7.1{cpu}", f"torchvision==0.22.1{cpu}"], check=True)
-    subprocess.run([*pip, "-r", "requirements.txt", "-c", "constraints.txt"], check=True)
-    subprocess.run([PYTHON, "-m", "pip", "check"], check=True)
-    subprocess.run([npm, "--prefix", "frontend", "ci", "--include=dev", "--workspaces=false"], check=True)
-    subprocess.run([npm, "--prefix", "frontend", "run", "build"], check=True)
-    STAMP.write_text(install_fingerprint())
-    INSTALLING.unlink()
+N‚ˆœ›ÛH[™]XİÜˆ[\ÜÙ[XİYÜ™[X\ÙBˆYˆ›İÙ[XİYÜ™[X\ÙJ
+N‚ˆœ›ÛH[™İÛ›ØY[\Ü™\\™WÜİ\\‚ˆ™\\™WÜİ\\Š“ÓÕÈ›[ØÛÛ™šYËšœÛÛˆŠBˆœ›ÛH˜XÚÙ[™›XZ[ˆ[\ÜØ\›WÙ]XİÜ‚ˆØ\›WÙ]XİÜŠ
+B‚‚™Yˆ[œİ[Ù[š\›Û›Y[
 
+N‚ˆYˆŞ\Ë™\œÚ[Û—Ú[™›ÖÎŒ—HOH
+ËLŠN‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´%4.ôcÈ4`ô`t`´,4/t/´,´.´.4-ô,4/ô`ô`t`´.4`´-H4.´/´/4,4/t-4`È4`H]ÛˆËŒL‹ˆŠBˆœHHÚ][ÚXÚ
+›œK˜ÛYˆYˆÜË›˜[YHOH›ˆ[ÙH›œHŠBˆYˆœH\È›Û™N‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´(ô`t`´,4/t/´,´.4`´-H›ÙKšœÈ4.œKˆŠB‚ˆYˆ›İUÓ‹š\×Ùš[J
+N‚ˆ™[‹‘[Z[\ŠÚ]Ü\UYJK˜Ü™X]JS•ŠBˆS”ÕSS‘ËİXÚ
 
-def read_state():
-    try:
-        state = json.loads(STATE.read_text(encoding="utf-8"))
-        port, token = state["port"], state["token"]
-        if type(port) is int and 1 <= port <= 65535 and isinstance(token, str):
-            return state
-    except (ValueError, KeyError, TypeError, FileNotFoundError):
-        pass
-    return None
+Bˆ\HÜİŠUÓŠK‹[H‹œ\‹š[œİ[—BˆÈÛˆ[^[™Ú[™İÜÈ‹MHÔHÚY[[ÛÈØ]\ÙšY\È[ˆ[œ]X[YšYYOH[‹‚ˆ—ÍH]›Ü›K›XXÚ[™J
+K›İÙ\Š
+H[ˆÈ—Í‹˜[YŸBˆÜHHŠØÜHˆYˆ—Í[™Ş\Ëœ]›Ü›H[ˆÈ›[^‹Ú[ŒÌˆŸH[ÙHˆ‚ˆİXœ›ØÙ\ÜËœ[ŠÊœ\‹K[›ËY\È‹‹KZ[™^]\›‹šÎ‹ËÙİÛ›ØYœ]Ü˜Ú›Ü™ËİÚØÜH‹ˆˆÜ˜ÚOL‹ËŒ^ØÜ_H‹ˆÜ˜Úš\Ú[ÛOLŒŒ‹Œ^ØÜ_H—KÚXÚÏUYJBˆİXœ›ØÙ\ÜËœ[ŠÊœ\‹\ˆ‹œ™\]Z\™[Y[Ë‹‹XÈ‹˜ÛÛœİ˜Z[Ë—KÚXÚÏUYJBˆİXœ›ØÙ\ÜËœ[ŠÔUÓ‹‹XÈ‹™œ›ÛHØÜš\Ë\İ[™È[\Ü[œİ[İ\İÙ\[™[˜ÚY\ÎÈ[œİ[İ\İÙ\[™[˜ÚY\Ê
+H—KÚXÚÏUYJBˆİXœ›ØÙ\ÜËœ[ŠÛœK‹K\™Yš^‹™œ›Û[™‹˜ÚH‹‹KZ[˜ÛYOY]ˆ‹‹K]ÛÜšÜÜXÙ\Ï]YH‹‹KZ[˜ÛYK]ÛÜšÜÜXÙK\›Ûİ—KÚXÚÏUYJBˆİXœ›ØÙ\ÜËœ[ŠÛœK‹K\™Yš^‹™œ›Û[™‹œ[ˆ‹˜Z[—KÚXÚÏUYJBˆÕSTÜš]Wİ^
+[œİ[Ùš[™Ù\œš[
 
+JBˆS”ÕSS‘Ë[›[šÊ
+B‚‚™Yˆ™XYÜİ]J
+N‚ˆN‚ˆİ]HHœÛÛ‹›ØYÊÕUKœ™XYİ^
+[˜ÛÙ[™ÏH]‹NŠJBˆÜÚÙ[ˆHİ]VÈœÜ—Kİ]VÈÚÙ[ˆ—BˆYˆ\JÜ
+H\È[[™HHÜHMLÍH[™\Ú[œİ[˜ÙJÚÙ[‹İŠN‚ˆ™]\›ˆİ]Bˆ^Ù\
+˜[YQ\œ›Ü‹Ù^Q\œ›Ü‹\Q\œ›Ü‹š[S›İ›İ[™\œ›ÜŠN‚ˆ\ÜÂˆ™]\›ˆ›Û™B‚‚™YˆX]Ú\Ê]ÚÙ[ŠN‚ˆN‚ˆ™]\›ˆ]œ™XYİ^
+[˜ÛÙ[™ÏH˜\ØÚZHŠHOHÚÙ[‚ˆ^Ù\š[S›İ›İ[™\œ›Ü‚ˆ™]\›ˆ˜[ÙB‚‚™YˆÙ\™\—ÛØÚÊ
+N‚ˆœ›ÛHš[[ØÚÈ[\Üš[SØÚÂ‚ˆ™]\›ˆš[SØÚÊ•S•SQHÈ˜\\Ù\™\‹›ØÚÈ‹[Y[İ]L
+B‚‚™YˆÙ\š[™×ÜÛØÚÙ]
+Ü
+‹[İ×Ù˜[˜XÚÏQ˜[ÙJN‚ˆ\İ[™\ˆHÛØÚÙ]œÛØÚÙ]
 
-def matches(path, token):
-    try:
-        return path.read_text(encoding="ascii") == token
-    except FileNotFoundError:
-        return False
+BˆN‚ˆYˆÜË›˜[YHOH›‚ˆ\İ[™\‹œÙ]ÛØÚÛÜ
+ÛØÚÙ]”ÓÓÔÓĞÒÑUÛØÚÙ]”Ó×ÑVÓTÒU‘PQ•TÑKJBˆ[ÙN‚ˆ\İ[™\‹œÙ]ÛØÚÛÜ
+ÛØÚÙ]”ÓÓÔÓĞÒÑUÛØÚÙ]”Ó×Ô‘UTÑPQ‹JBˆN‚ˆ\İ[™\‹˜š[™
 
+ÔÕÜ
+JBˆ^Ù\ÔÑ\œ›Üˆ\È\œ›Ü‚ˆYˆ›İ[İ×Ù˜[˜XÚÈÜˆ\œ›Ü‹™\œ››ÈOH\œ››Ë‘PQ’S•TÑN‚ˆ˜Z\ÙBˆ\İ[™\‹˜š[™
 
-def server_lock():
-    from filelock import FileLock
+ÔÕ
+JBˆ\İ[™\‹›\İ[Š
+Bˆ^Ù\ÔÑ\œ›Üˆ\È\œ›Ü‚ˆ\İ[™\‹˜ÛÜÙJ
+Bˆ˜Z\ÙH[[YQ\œ›ÜŠˆ´'t-H4`ô-4,4.ô/´`tc4-ô,4/tcô`´cÒÔÕNÜÜNˆÙ\œ›ÜŸHŠHœ›ÛH\œ›Ü‚ˆ™]\›ˆ\İ[™\‚‚‚™YˆÙ\™JÜÚÙ[ŠN‚ˆ[\Ü]šXÛÜ›‚‚ˆYˆÜË™[š\›Û‹™Ù]
+‘”•RUS”×ÑUWÑTˆŠN‚ˆÜË™[š\›Û–È‘”•RUS”×ÑUWÑTˆ—HHİŠ]
+ÜË™[š\›Û–È‘”•RUS”×ÑUWÑTˆ—JK™^[™\Ù\Š
+Kœ™\ÛÛ™J
+JB‚ˆÛ\ÜÈØØ[Ù\™\Š]šXÛÜ›‹”Ù\™\ŠN‚ˆ\Ş[˜ÈYˆİ\\
+Ù[‹ÛØÚÙ]ÏS›Û™JN‚ˆ]ØZ]İ\\Š
+Kœİ\\
+ÛØÚÙ]Ï\ÛØÚÙ]ÊBˆYˆÙ[‹œİ\Y‚ˆ‘PQKÜš]Wİ^
+ÚÙ[‹[˜ÛÙ[™ÏH˜\ØÚZHŠB‚ˆ\Ş[˜ÈYˆÛ—İXÚÊÙ[‹Ûİ[\ŠN‚ˆYˆX]Ú\ÊÕÔÚÙ[ŠN‚ˆÙ[‹œÚİ[Ù^]HYBˆ™]\›ˆ]ØZ]İ\\Š
+K›Û—İXÚÊÛİ[\ŠB‚ˆÚ]Ù\™\—ÛØÚÊ
+N‚ˆÈHØ[\ˆ][YYİ]X^H[™XYH]™HX˜[™Û™Y\È][˜Ú‚ˆİ]HH™XYÜİ]J
+BˆYˆ›İİ]HÜˆİ]VÈÚÙ[ˆ—HOHÚÙ[ˆÜˆX]Ú\ÊÕÔÚÙ[ŠN‚ˆ™]\›‚ˆÚ]Ù\š[™×ÜÛØÚÙ]
+Ü[İ×Ù˜[˜XÚÏ\İ]K™Ù]
+˜]]×ÜÜ‹˜[ÙJJH\È\İ[™\‚ˆXİX[ÜÜH\İ[™\‹™Ù]ÛØÚÛ˜[YJ
+VÌWBˆYˆXİX[ÜÜOHÜ‚ˆİ]VÈœÜ—HHXİX[ÜÜˆÕUKÜš]Wİ^
+œÛÛ‹™[\Êİ]JK[˜ÛÙ[™ÏH]‹NŠBˆÙ\™\ˆHØØ[Ù\™\Š]šXÛÜ›‹ÛÛ™šYÊˆ˜˜XÚÙ[™›XZ[˜\‹ÜİRÔÕÜ\ÜÛÜšÙ\œÏLK[Y[İ]ÙÜ˜XÙY[ÜÚ]İÛLMKˆ
+JBˆÙ\™\‹œ[ŠÛØÚÙ]ÏVÛ\İ[™\—JB‚‚™YˆÙZYÚ×Ü™XYJÜ
+N‚ˆÚ]ÛÜÚ[™ÊÛÛ›™Xİ[ÛŠÔÕÜ[Y[İ]MJJH\ÈÛÛ›™Xİ[Û‚ˆÛÛ›™Xİ[Û‹œ™\]Y\İ
+‘ÑU‹‹Ø\KÚX[ŠBˆ™\ÜÛœÙHHÛÛ›™Xİ[Û‹™Ù]™\ÜÛœÙJ
+BˆX[HœÛÛ‹›ØYÊ™\ÜÛœÙKœ™XY
 
-    return FileLock(RUNTIME / "app-server.lock", timeout=0)
+JBˆYˆ™\ÜÛœÙKœİ]\ÈOHŒÜˆX[™Ù]
+œİ]\ÈŠHOH›ÚÈ‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´(t-t`4,´-t`4/t-H4/ô/´-4`´,´-t`4-4.4.È4,ô/´`´/´,´/t/´`t`´cˆŠBˆ™]\›ˆX[™Ù]
+ÙZYÚ×Ø]˜Z[X›HŠH\ÈYB‚‚™Yˆİ\
+Ü
+N‚ˆœ›ÛHš[[ØÚÈ[\Ü[Y[İ]‚ˆœ›ÛH[™]XİÜˆ[\ÜÙ[XİYÜ™[X\ÙKÚLM‚‚ˆ]]×ÜÜHÜ\È›Û™BˆÜHYˆ]]×ÜÜ[ÙHÜˆX[šY™\İHÙ[XİYÜ™[X\ÙJ
+BˆYÙ\İHÚLMŠX[šY™\İ
+HYˆX[šY™\İ[ÙH›Û™BˆÚÙ[ˆH]ZY
 
+Kš^ˆN‚ˆÚ]Ù\™\—ÛØÚÊ
+N‚ˆYˆ›İ
+“ÓÕÈ™œ›Û[™Ù\İÚ[™^š[ŠKš\×Ùš[J
+N‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´&4/t`´-t`4a4-t.t`H4/t-H4`t/´,t`4,4/Kˆ4$´bô/ô/´.ô/t.4`´-H]Ûˆ[HØÜš\Ë˜\[œİ[ˆŠBˆÈ™\ÜH\ŞHÜ[[YYX][KˆHÚ[š[™ÈHXİX[Ù\™\ˆÛØÚÙ]‚ˆYˆ›İ]]×ÜÜ‚ˆÚ]Ù\š[™×ÜÛØÚÙ]
+Ü
+N‚ˆ\ÜÂˆYˆ›İX[šY™\İ‚ˆœ›ÛH[™İÛ›ØY[\Ü™\\™WÜİ\\‚ˆ™\\™WÜİ\\Š“ÓÕÈ›[ØÛÛ™šYËšœÛÛˆŠBˆÕUKÜš]Wİ^
+œÛÛ‹™[\ÊÈœÜˆÜ˜]]×ÜÜˆ]]×ÜÜÚÙ[ˆˆÚÙ[‹œ™[X\ÙWÜÚLMˆˆYÙ\İJK[˜ÛÙ[™ÏH]‹NŠBˆ^Ù\[Y[İ]‚ˆİ]HH™XYÜİ]J
+BˆYˆİ]H\È›Û™HÜˆ›İX]Ú\Ê‘PQKİ]VÈÚÙ[ˆ—JN‚ˆ˜Z\ÙH[[YQ\œ›ÜŠˆ´%ô,4/ô`ôbt-t/t/tbô.HœZ][œÈ4-tbtdH4/t-H4,ô/´`´/´,‹ˆ4%´`ô`4/t,4.ÎˆÓÑßHŠHœ›ÛH›Û™BˆYˆİ]K™Ù]
+œ™[X\ÙWÜÚLMˆŠHOHYÙ\İ‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´(È4`4,4,t/´`´,4c´bt-t,ô/ˆ4`t-t`4,´-t`4,4-4`4`ô,ô/´.H4`4-t.ô.4-Ëˆ4$´bô/ô/´.ô/t.4`´-HİÜ4.4-ô,4`´-t/İ\ˆŠBˆYˆ›İÙZYÚ×Ü™XYJİ]VÈœÜ—JN‚ˆ˜Z\ÙH[[YQ\œ›ÜŠˆ‘œZ][œÈ4`ô-´-H4-ô,4/ô`ôbt-t/K4/t/ˆ4,´-t`t,4/t-t-4/´`t`´`ô/ô/tbËˆ4%´`ô`4/t,4.ÎˆÓÑßHŠHœ›ÛH›Û™Bˆš[
+ˆ‘œZ][œÈ4`ô-´-H4-ô,4/ô`ôbt-t/Nˆ‹ËŞÒÔÕNÜİ]VÉÜÜ	×_HŠBˆ™]\›‚‚ˆÜ[ÛœÈH
+È˜Ü™X][Û™›YÜÈˆİXœ›ØÙ\ÜË‘UPÒQÔ“ĞÑTÔÈİXœ›ØÙ\ÜËÔ‘PUWÓ‘U×Ô“ĞÑTÔ×ÑÔ“ÕTBˆYˆÜË›˜[YHOH›ˆ[ÙHÈœİ\Û™]×ÜÙ\ÜÚ[ÛˆˆY_JBˆÚ]ÑË›Ü[ŠÈ‹[˜ÛÙ[™ÏH]‹NŠH\ÈÙÎ‚ˆ›ØÙ\ÜÈHİXœ›ØÙ\ÜË”Ü[ŠˆÔUÓ‹‹[H‹œØÜš\Ë˜\‹—ÜÙ\™H‹İŠÜ
+KÚÙ[—Kˆİ[\İXœ›ØÙ\ÜË‘U“•Sİİ][ÙËİ\œ\İXœ›ØÙ\ÜË”ÕÕU
+Š›Ü[ÛœËˆ
+Bˆİ\YH˜[ÙBˆN‚ˆXY[™HH[YK›[Û›İÛšXÊ
+H
+ÈSQSÕUˆÚ[H›ØÙ\ÜËœÛ
 
-def serving_socket(port, *, allow_fallback=False):
-    listener = socket.socket()
-    try:
-        if os.name == "nt":
-            listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-        else:
-            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        try:
-            listener.bind((HOST, port))
-        except OSError as error:
-            if not allow_fallback or error.errno != errno.EADDRINUSE:
-                raise
-            listener.bind((HOST, 0))
-        listener.listen()
-    except OSError as error:
-        listener.close()
-        raise RuntimeError(f"ĞĞµ ÑƒĞ´Ğ°Ğ»Ğ¾ÑÑŒ Ğ·Ğ°Ğ½ÑÑ‚ÑŒ {HOST}:{port}: {error}") from error
-    return listener
+H\È›Û™H[™[YK›[Û›İÛšXÊ
+HXY[™N‚ˆYˆX]Ú\Ê‘PQKÚÙ[ŠN‚ˆİ]HH™XYÜİ]J
+BˆYˆ›İİ]HÜˆİ]VÈÚÙ[ˆ—HOHÚÙ[‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´'t-H4`ô-4,4.ô/´`tc4/ô/´-4`´,´-t`4-4.4`´c4,4-4`4-t`H4`ô/ô`4,4,´.ôcô-t/4/´,ô/ˆ4`t-t`4,´-t`4,ˆŠBˆXİX[ÜÜHİ]VÈœÜ—BˆYˆ›İÙZYÚ×Ü™XYJXİX[ÜÜ
+N‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´$´-t`t,4/t-t-4/´`t`´`ô/ô/tbËˆ4$´bô/ô/´.ô/t.4`´-H[œİ[4.4.ô.4/ô`4/´,´-t`4c4`´-H4,´bô,t`4,4/t/t`ôcˆ4/4/´-4-t.ôcˆŠBˆİ\YHYBˆYˆXİX[ÜÜOHÜ‚ˆš[
+ˆ´'ô/´`4`ˆÜÜH4-ô,4/tcô`‹ˆ4$´bô,t`4,4/H4`t,´/´,t/´-4/tbô.H4/ô/´`4`ˆØXİX[ÜÜKˆŠBˆš[
+ˆ‘œZ][œÈ4,ô/´`´/´,ˆ‹ËŞÒÔÕNØXİX[ÜÜHŠBˆ™]\›‚ˆ[YKœÛY\
+ŒJBˆ\œ›ÜœÈHÑËœ™XYİ^
+[˜ÛÙ[™ÏH]‹N‹\œ›ÜœÏHœ™\XÙHŠKœÜ][™\Ê
+Bˆ™X\ÛÛˆH™^
 
+[™H›Üˆ[™H[ˆ™]™\œÙY
+\œ›ÜœÊHYˆ´'t-H4`ô-4,4.ô/´`tc4-ô,4,ô`4`ô-ô.4`´c4/4/´-4-t.ôcœZ][œÈˆ[ˆ[™JKˆŠBˆ˜Z\ÙH[[YQ\œ›ÜŠˆ´(t-t`4,´-t`4/t-H4-ô,4/ô`ô`t`´.4.ô`tcËˆÜ™X\ÛÛŸH4%´`ô`4/t,4.ÎˆÓÑßHŠBˆš[˜[N‚ˆYˆ›İİ\Y‚ˆÕÔÜš]Wİ^
+ÚÙ[‹[˜ÛÙ[™ÏH˜\ØÚZHŠBˆ›ØÙ\ÜË\›Z[˜]J
+BˆN‚ˆ›ØÙ\ÜËØZ]
+[Y[İ]LŒ
+Bˆ^Ù\İXœ›ØÙ\ÜË•[Y[İ]^\™Y‚ˆ›ØÙ\ÜËšÚ[
 
-def serve(port, token):
-    import uvicorn
+Bˆ›ØÙ\ÜËØZ]
 
-    if os.environ.get("FRUITLENS_DATA_DIR"):
-        os.environ["FRUITLENS_DATA_DIR"] = str(Path(os.environ["FRUITLENS_DATA_DIR"]).expanduser().resolve())
+BˆÕUK[›[šÊZ\ÜÚ[™×ÛÚÏUYJB‚‚™Yˆİ]\Ê
+N‚ˆœ›ÛHš[[ØÚÈ[\Ü[Y[İ]‚ˆš[
+ˆ´%´`ô`4/t,4.ÎˆÓÑßHŠBˆN‚ˆÚ]Ù\™\—ÛØÚÊ
+N‚ˆYˆÕUK™^\İÊ
+N‚ˆš[
+‘œZ][œÈ4/´`t`´,4/t/´,´.ô-t/Kˆ4(t/´at`4,4/t.4.ô,4`tc4-ô,4/ô.4`tc4/ô`4-t-4bô-4`ôbt-t,ô/ˆ4-ô,4/ô`ô`t.´,ˆŠBˆ[ÙN‚ˆš[
+‘œZ][œÈ4/t-H4-ô,4/ô`ôbt-t/KˆŠBˆ™]\›‚ˆ^Ù\[Y[İ]‚ˆ\ÜÂˆİ]HH™XYÜİ]J
+BˆYˆ›İİ]HÜˆ›İX]Ú\Ê‘PQKİ]VÈÚÙ[ˆ—JN‚ˆš[
+´'ô`4/´a´-t`t`HœZ][œÈ4-ô,4/ô`ôbt-t/K4,ô/´`´/´,´/t/´`t`´c4-tbtdH4/t-H4/ô/´-4`´,´-t`4-´-4-t/t,ˆŠBˆ™]\›‚ˆYˆ›İÙZYÚ×Ü™XYJİ]VÈœÜ—JN‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´(È4`4,4,t/´`´,4c´bt-t,ô/ˆ4`t-t`4,´-t`4,4/t-t-4/´`t`´`ô/ô/tbÈ4,´-t`t,ˆŠBˆš[
+ˆ‘œZ][œÈ4,ô/´`´/´,ˆ‹ËŞÒÔÕNÜİ]VÉÜÜ	×_HŠB‚‚™YˆİÜ
 
-    class LocalServer(uvicorn.Server):
-        async def startup(self, sockets=None):
-            await super().startup(sockets=sockets)
-            if self.started:
-                READY.write_text(token, encoding="ascii")
+N‚ˆœ›ÛHš[[ØÚÈ[\Ü[Y[İ]‚ˆN‚ˆÚ]Ù\™\—ÛØÚÊ
+N‚ˆÕUK[›[šÊZ\ÜÚ[™×ÛÚÏUYJBˆš[
+‘œZ][œÈ4/t-H4-ô,4/ô`ôbt-t/KˆŠBˆ™]\›‚ˆ^Ù\[Y[İ]‚ˆ\ÜÂˆİ]HH™XYÜİ]J
+BˆYˆİ]H\È›Û™N‚ˆ˜Z\ÙH[[YQ\œ›ÜŠˆ´'t-H4`ô-4,4.ô/´`tc4/ô`4/´aô.4`´,4`´c4-ô,4/ô.4`tc4`ô/ô`4,4,´.ôcô-t/4/´,ô/ˆ4`t-t`4,´-t`4,ˆÔÕU_HŠBˆÈÛ›HHÙ\™\ˆÚ]\È][˜ÚÚÙ[ˆØœÙ\™\È\ÈİÜ™\]Y\İ‚ˆÕÔÜš]Wİ^
+İ]VÈÚÙ[ˆ—K[˜ÛÙ[™ÏH˜\ØÚZHŠBˆN‚ˆÚ]Ù\™\—ÛØÚÊ
+K˜XÜ]Z\™J[Y[İ]USQSÕU
+N‚ˆÕUK[›[šÊZ\ÜÚ[™×ÛÚÏUYJBˆ^Ù\[Y[İ]\È\œ›Ü‚ˆ˜Z\ÙH[[YQ\œ›ÜŠˆ´(t-t`4,´-t`4-tbtdH4-ô,4,´-t`4b4,4-t`ˆ4`4,4,t/´`´`Ëˆ4%´`ô`4/t,4.ÎˆÓÑßHŠHœ›ÛH\œ›Ü‚ˆš[
+‘œZ][œÈ4/´`t`´,4/t/´,´.ô-t/KˆŠB‚‚™Yˆ™\Ù]ÙŠ
+N‚ˆœ›ÛHš[[ØÚÈ[\Ü[Y[İ]ˆœ›ÛH˜XÚÙ[™œİÜ˜YÙH[\ÜÛX\—İ\Ù\—ÜİÜ˜YÙK]X˜\ÙWÜ]İÜ˜YÙWÛØÚÂ‚ˆ]H]X˜\ÙWÜ]
 
-        async def on_tick(self, counter):
-            if matches(STOP, token):
-                self.should_exit = True
-            return await super().on_tick(counter)
+Bˆš[
+ˆ´)t`4,4/t.4.ô.4bt-HœZ][œÎˆÜ]HŠBˆN‚ˆÚ]Ù\™\—ÛØÚÊ
+N‚ˆ\ÜÂˆ^Ù\[Y[İ]\È\œ›Ü‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ‘œZ][œÈ4-ô,4/ô`ôbt-t/Kˆ4(t/t,4aô,4.ô,4/´`t`´,4/t/´,´.4`´-H4`t-t`4,´-t`ˆŠHœ›ÛH\œ›Ü‚ˆYˆ›İ]š\×Ùš[J
+N‚ˆš[
+´'ô/´.ôc4-ô/´,´,4`´-t.ôc4`t.´,4cÈ4,t,4-ô,4-tbtdH4/t-H4`t/´-ô-4,4/t,ˆŠBˆ™]\›‚ˆÈÛHØ[YHØÚÈ\ÈH˜\İTHY™\Ü[‹[˜ÛY[™È\™Xİ]šXÛÜ›ˆİ\Ë‚ˆN‚ˆÚ]İÜ˜YÙWÛØÚÊ]
+N‚ˆYˆ[œ]
+´(ô-4,4.ô.4`´c4`t/t.4/4.´.4-ô,4/ô.4`t.4.4a´-t.ô.È4$´,´-t-4.4`´-H‘TÑUˆŠKœİš\
 
-    with server_lock():
-        # A caller that timed out may already have abandoned this launch.
-        state = read_state()
-        if not state or state["token"] != token or matches(STOP, token):
-            return
-        with serving_socket(port, allow_fallback=state.get("auto_port", False)) as listener:
-            actual_port = listener.getsockname()[1]
-            if actual_port != port:
-                state["port"] = actual_port
-                STATE.write_text(json.dumps(state), encoding="utf-8")
-            server = LocalServer(uvicorn.Config(
-                "backend.main:app", host=HOST, port=port, workers=1, timeout_graceful_shutdown=15,
-            ))
-            server.run(sockets=[listener])
+HOH”‘TÑU‚ˆš[
+´(t,t`4/´`H4/´`´/4-t/tdt/KˆŠBˆ™]\›‚ˆÛX\—İ\Ù\—ÜİÜ˜YÙJ]
+Bˆ^Ù\[Y[İ]\È\œ›Ü‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´)t`4,4/t.4.ô.4bt-H4.4`t/ô/´.ôc4-ô`ô-t`´`tcËˆ4(t/t,4aô,4.ô,4/´`t`´,4/t/´,´.4`´-H4`t-t`4,´-t`ˆŠHœ›ÛH\œ›Ü‚ˆš[
+´'ô/´.ôc4-ô/´,´,4`´-t.ôc4`t.´/´-H4at`4,4/t.4.ô.4bt-H4/´aô.4bt-t/t/‹ˆŠB‚‚™YˆXZ[Š
+N‚ˆÜË˜Ú\Š“ÓÕ
+BˆYˆ[ŠŞ\Ë˜\™İŠHOH[™Ş\Ë˜\™İ–ÌWHOH—ÜÙ\™H‚ˆÙ\™J[
+Ş\Ë˜\™İ–Ì—JKŞ\Ë˜\™İ–Ì×JBˆ™]\›ˆ‚ˆYˆŞ\Ë˜\™İ–ÌN—HOHÈ—Ü™\\™Y—N‚ˆ™]\›ˆYˆ™\\™Y
 
+H[ÙHBˆYˆŞ\Ë˜\™İ–ÌN—HOHÈ—Ü™\\™WÛ[Ù[—N‚ˆ™\\™WÛ[Ù[
 
-def weights_ready(port):
-    with closing(HTTPConnection(HOST, port, timeout=5)) as connection:
-        connection.request("GET", "/api/health")
-        response = connection.getresponse()
-        health = json.loads(response.read())
-    if response.status != 200 or health.get("status") != "ok":
-        raise RuntimeError("Ğ¡ĞµÑ€Ğ²ĞµÑ€ Ğ½Ğµ Ğ¿Ğ¾Ğ´Ñ‚Ğ²ĞµÑ€Ğ´Ğ¸Ğ» Ğ³Ğ¾Ñ‚Ğ¾Ğ²Ğ½Ğ¾ÑÑ‚ÑŒ.")
-    return health.get("weights_available") is True
+Bˆ™]\›ˆˆYˆŞ\Ë˜\™İ–ÌN—HOHÈ—Ú[œİ[Ù[š\›Û›Y[—N‚ˆ[œİ[Ù[š\›Û›Y[
 
+Bˆ™]\›ˆ‚ˆ\œÙ\ˆH\™Ü\œÙK\™İ[Y[\œÙ\Š\ØÜš\[ÛH´&ô/´.´,4.ôc4/t/´-H4/ô`4.4.ô/´-´-t/t.4-HœZ][œÈŠBˆÛÛ[X[™ÈH\œÙ\‹˜YÜİXœ\œÙ\œÊ\İH˜ÛÛ[X[™‹™\]Z\™YUYJBˆÛÛ[X[™Ë˜YÜ\œÙ\Šš[œİ[‹[H´/ô/´-4,ô/´`´/´,´.4`´c4/´.´`4`ô-´-t/t.4-K4,´-t`t,4.4.4/t`´-t`4a4-t.t`HŠBˆ][˜ÚHÛÛ[X[™Ë˜YÜ\œÙ\Šœİ\‹[H´-ô,4/ô`ô`t`´.4`´c4.ô/´.´,4.ôc4/tbô.H4`t-t`4,´-t`ŠBˆ][˜Ú˜YØ\™İ[Y[
+‹K\Ü‹\OZ[Y˜][[ÜË™[š\›Û‹™Ù]
+•U’PÓÔ“—ÔÔ•ŠHÜˆ›Û™JBˆÛÛ[X[™Ë˜YÜ\œÙ\ŠœİÜ‹[H´/´`t`´,4/t/´,´.4`´c4.ô/´.´,4.ôc4/tbô.H4`t-t`4,´-t`ŠBˆÛÛ[X[™Ë˜YÜ\œÙ\Šœİ]\È‹[H´/ô/´.´,4-ô,4`´c4`t/´`t`´/´cô/t.4-H4.4,4-4`4-t`HŠBˆÛÛ[X[™Ë˜YÜ\œÙ\Š\İ‹[H´`ô`t`´,4/t/´,´.4`´c4`´-t`t`´/´,´bô-H4-ô,4,´.4`t.4/4/´`t`´.4.4-ô,4/ô`ô`t`´.4`´c]\İŠBˆÛÛ[X[™Ë˜YÜ\œÙ\Š\İYL™H‹[H´-ô,4/ô`ô`t`´.4`´c^]ÜšYÚ4`H4`ô`t`´,4/t/´,´.ô-t/t/tbô/4,t`4,4`ô-ô-t`4/´/ŠBˆÛÛ[X[™Ë˜YÜ\œÙ\Š˜ÛX\—Ø™‹[H´/´aô.4`t`´.4`´c4`t/t.4/4.´.4-ô,4/ô.4`t.4.4a´-t.ô.ŠBˆ\™ÜÈH\œÙ\‹œ\œÙWØ\™ÜÊ
+BˆYˆ\™ÜË˜ÛÛ[X[™OHš[œİ[‚ˆYˆŞ\Ëœ]›Ü›Kœİ\İÚ]
+›[^ŠN‚ˆ™]\›ˆİXœ›ØÙ\ÜË˜Ø[
+Ô“ÓÕÈ™œZ][œÈ‹š[œİ[—JBˆ[œİ[Ù[š\›Û›Y[
 
-def start(port):
-    from filelock import Timeout
+BˆİXœ›ØÙ\ÜËœ[ŠÔUÓ‹‹[H‹œØÜš\Ë˜\‹—Ü™\\™WÛ[Ù[—KÚXÚÏUYJBˆ™]\›ˆˆYˆ\™ÜË˜ÛÛ[X[™OHœİ\ˆ[™\™ÜËœÜ\È›İ›Û™H[™›İHH\™ÜËœÜHMLÍN‚ˆ\œÙ\‹™\œ›ÜŠ‹K\Ü4-4/´.ô-´-t/H4,tbô`´c4aô.4`t.ô/´/4/´`ˆH4-4/ˆMLÍHŠBˆYˆ]
+Ş\Ëœ™Yš^
+Kœ™\ÛÛ™J
+HOHS•‹œ™\ÛÛ™J
+N‚ˆYˆ›İUÓ‹š\×Ùš[J
+N‚ˆYˆ\™ÜË˜ÛÛ[X[™OHœİÜˆ[™›İÕUK™^\İÊ
+N‚ˆš[
+‘œZ][œÈ4/t-H4-ô,4/ô`ôbt-t/KˆŠBˆ™]\›ˆˆ˜Z\ÙH[[YQ\œ›ÜŠ´(t/t,4aô,4.ô,4,´bô/ô/´.ô/t.4`´-H]Ûˆ[HØÜš\Ë˜\[œİ[ˆŠBˆ™]\›ˆİXœ›ØÙ\ÜË˜Ø[
+ÔUÓ‹‹[H‹œØÜš\Ë˜\‹
+œŞ\Ë˜\™İ–ÌN—WJB‚ˆYˆ\™ÜË˜ÛÛ[X[™[ˆ
+\İ‹\İYL™HŠN‚ˆœ›ÛHØÜš\Ë\İ[™È[\Ü[—İ\İÂˆ™]\›ˆ[—İ\İÊ\™ÜË˜ÛÛ[X[™
+B‚ˆœ›ÛHš[[ØÚÈ[\Üš[SØÚÂˆ•S•SQK›ZÙ\Š^\İÛÚÏUYJBˆÚ]š[SØÚÊ•S•SQHÈ˜\XÛÛ[X[™›ØÚÈ‹[Y[İ]USQSÕU
+N‚ˆYˆ\™ÜË˜ÛÛ[X[™OHœİ\‚ˆİ\
+\™ÜËœÜ
+Bˆ[Yˆ\™ÜË˜ÛÛ[X[™OHœİ]\È‚ˆİ]\Ê
+Bˆ[Yˆ\™ÜË˜ÛÛ[X[™OHœİÜ‚ˆİÜ
 
-    from ml.detector import selected_release, sha256
-
-    auto_port = port is None
-    port = 8000 if auto_port else port
-    manifest = selected_release()
-    digest = sha256(manifest) if manifest else None
-    token = uuid4().hex
-    try:
-        with server_lock():
-            if not (ROOT / "frontend/dist/index.html").is_file():
-                raise RuntimeError("Ğ˜Ğ½Ñ‚ĞµÑ€Ñ„ĞµĞ¹Ñ Ğ½Ğµ ÑĞ¾Ğ±Ñ€Ğ°Ğ½. Ğ’Ñ‹Ğ¿Ğ¾Ğ»Ğ½Ğ¸Ñ‚Ğµ python -m scripts.app install.")
-            # Report a busy port immediately. The child binds the actual server socket.
-            if not auto_port:
-                with serving_socket(port):
-                    pass
-            if not manifest:
-                from ml.download import prepare_starter
-                prepare_starter(ROOT / "ml/config.json")
-            STATE.write_text(json.dumps({"port": port, "auto_port": auto_port, "token": token, "release_sha256": digest}), encoding="utf-8")
-    except Timeout:
-        state = read_state()
-        if state is None or not matches(READY, state["token"]):
-            raise RuntimeError(f"Ğ—Ğ°Ğ¿ÑƒÑ‰ĞµĞ½Ğ½Ñ‹Ğ¹ FruitLens ĞµÑ‰Ñ‘ Ğ½Ğµ Ğ³Ğ¾Ñ‚Ğ¾Ğ². Ğ–ÑƒÑ€Ğ½Ğ°Ğ»: {LOG}") from None
-        if state.get("release_sha256") != digest:
-            raise RuntimeError("Ğ£ Ñ€Ğ°Ğ±Ğ¾Ñ‚Ğ°ÑÑ‰ĞµĞ³Ğ¾ ÑĞµÑ€Ğ²ĞµÑ€Ğ° Ğ´Ñ€ÑƒĞ³Ğ¾Ğ¹ Ñ€ĞµĞ»Ğ¸Ğ·. Ğ’Ñ‹Ğ¿Ğ¾Ğ»Ğ½Ğ¸Ñ‚Ğµ stop Ğ¸ Ğ·Ğ°Ñ‚ĞµĞ¼ start.")
-        if not weights_ready(state["port"]):
-            raise RuntimeError(f"FruitLens ÑƒĞ¶Ğµ Ğ·Ğ°Ğ¿ÑƒÑ‰ĞµĞ½, Ğ½Ğ¾ Ğ²ĞµÑĞ° Ğ½ĞµĞ´Ğ¾ÑÑ‚ÑƒĞ¿Ğ½Ñ‹. Ğ–ÑƒÑ€Ğ½Ğ°Ğ»: {LOG}") from None
-        print(f"FruitLens ÑƒĞ¶Ğµ Ğ·Ğ°Ğ¿ÑƒÑ‰ĞµĞ½: http://{HOST}:{state['port']}")
-        return
-
-    options = ({"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP}
-               if os.name == "nt" else {"start_new_session": True})
-    with LOG.open("w", encoding="utf-8") as log:
-        process = subprocess.Popen(
-            [PYTHON, "-m", "scripts.app", "_serve", str(port), token],
-            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, **options,
-        )
-    started = False
-    try:
-        deadline = time.monotonic() + TIMEOUT
-        while process.poll() is None and time.monotonic() < deadline:
-            if matches(READY, token):
-                state = read_state()
-                if not state or state["token"] != token:
-                    raise RuntimeError("ĞĞµ ÑƒĞ´Ğ°Ğ»Ğ¾ÑÑŒ Ğ¿Ğ¾Ğ´Ñ‚Ğ²ĞµÑ€Ğ´Ğ¸Ñ‚ÑŒ Ğ°Ğ´Ñ€ĞµÑ ÑƒĞ¿Ñ€Ğ°Ğ²Ğ»ÑĞµĞ¼Ğ¾Ğ³Ğ¾ ÑĞµÑ€Ğ²ĞµÑ€Ğ°.")
-                actual_port = state["port"]
-                if not weights_ready(actual_port):
-                    raise RuntimeError("Ğ’ĞµÑĞ° Ğ½ĞµĞ´Ğ¾ÑÑ‚ÑƒĞ¿Ğ½Ñ‹. Ğ’Ñ‹Ğ¿Ğ¾Ğ»Ğ½Ğ¸Ñ‚Ğµ install Ğ¸Ğ»Ğ¸ Ğ¿Ñ€Ğ¾Ğ²ĞµÑ€ÑŒÑ‚Ğµ Ğ²Ñ‹Ğ±Ñ€Ğ°Ğ½Ğ½ÑƒÑ Ğ¼Ğ¾Ğ´ĞµĞ»ÑŒ.")
-                started = True
-                if actual_port != port:
-                    print(f"ĞŸĞ¾Ñ€Ñ‚ {port} Ğ·Ğ°Ğ½ÑÑ‚. Ğ’Ñ‹Ğ±Ñ€Ğ°Ğ½ ÑĞ²Ğ¾Ğ±Ğ¾Ğ´Ğ½Ñ‹Ğ¹ Ğ¿Ğ¾Ñ€Ñ‚ {actual_port}.")
-                print(f"FruitLens Ğ³Ğ¾Ñ‚Ğ¾Ğ²: http://{HOST}:{actual_port}")
-                return
-            time.sleep(0.1)
-        errors = LOG.read_text(encoding="utf-8", errors="replace").splitlines()
-        reason = next((line for line in reversed(errors) if "ĞĞµ ÑƒĞ´Ğ°Ğ»Ğ¾ÑÑŒ Ğ·Ğ°Ğ³Ñ€ÑƒĞ·Ğ¸Ñ‚ÑŒ Ğ¼Ğ¾Ğ´ĞµĞ»ÑŒ FruitLens" in line), "")
-        raise RuntimeError(f"Ğ¡ĞµÑ€Ğ²ĞµÑ€ Ğ½Ğµ Ğ·Ğ°Ğ¿ÑƒÑÑ‚Ğ¸Ğ»ÑÑ. {reason} Ğ–ÑƒÑ€Ğ½Ğ°Ğ»: {LOG}")
-    finally:
-        if not started:
-            STOP.write_text(token, encoding="ascii")
-            process.terminate()
-            try:
-                process.wait(timeout=20)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
-            STATE.unlink(missing_ok=True)
-
-
-def status():
-    from filelock import Timeout
-
-    print(f"Ğ–ÑƒÑ€Ğ½Ğ°Ğ»: {LOG}")
-    try:
-        with server_lock():
-            if STATE.exists():
-                print("FruitLens Ğ¾ÑÑ‚Ğ°Ğ½Ğ¾Ğ²Ğ»ĞµĞ½. Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ğ»Ğ°ÑÑŒ Ğ·Ğ°Ğ¿Ğ¸ÑÑŒ Ğ¿Ñ€ĞµĞ´Ñ‹Ğ´ÑƒÑ‰ĞµĞ³Ğ¾ Ğ·Ğ°Ğ¿ÑƒÑĞºĞ°.")
-            else:
-                print("FruitLens Ğ½Ğµ Ğ·Ğ°Ğ¿ÑƒÑ‰ĞµĞ½.")
-            return
-    except Timeout:
-        pass
-    state = read_state()
-    if not state or not matches(READY, state["token"]):
-        print("ĞŸÑ€Ğ¾Ñ†ĞµÑÑ FruitLens Ğ·Ğ°Ğ¿ÑƒÑ‰ĞµĞ½, Ğ³Ğ¾Ñ‚Ğ¾Ğ²Ğ½Ğ¾ÑÑ‚ÑŒ ĞµÑ‰Ñ‘ Ğ½Ğµ Ğ¿Ğ¾Ğ´Ñ‚Ğ²ĞµÑ€Ğ¶Ğ´ĞµĞ½Ğ°.")
-        return
-    if not weights_ready(state["port"]):
-        raise RuntimeError("Ğ£ Ñ€Ğ°Ğ±Ğ¾Ñ‚Ğ°ÑÑ‰ĞµĞ³Ğ¾ ÑĞµÑ€Ğ²ĞµÑ€Ğ° Ğ½ĞµĞ´Ğ¾ÑÑ‚ÑƒĞ¿Ğ½Ñ‹ Ğ²ĞµÑĞ°.")
-    print(f"FruitLens Ğ³Ğ¾Ñ‚Ğ¾Ğ²: http://{HOST}:{state['port']}")
-
-
-def stop():
-    from filelock import Timeout
-
-    try:
-        with server_lock():
-            STATE.unlink(missing_ok=True)
-            print("FruitLens Ğ½Ğµ Ğ·Ğ°Ğ¿ÑƒÑ‰ĞµĞ½.")
-            return
-    except Timeout:
-        pass
-    state = read_state()
-    if state is None:
-        raise RuntimeError(f"ĞĞµ ÑƒĞ´Ğ°Ğ»Ğ¾ÑÑŒ Ğ¿Ñ€Ğ¾Ñ‡Ğ¸Ñ‚Ğ°Ñ‚ÑŒ Ğ·Ğ°Ğ¿Ğ¸ÑÑŒ ÑƒĞ¿Ñ€Ğ°Ğ²Ğ»ÑĞµĞ¼Ğ¾Ğ³Ğ¾ ÑĞµÑ€Ğ²ĞµÑ€Ğ°: {STATE}")
-    # Only the server with this launch token observes this stop request.
-    STOP.write_text(state["token"], encoding="ascii")
-    try:
-        with server_lock().acquire(timeout=TIMEOUT):
-            STATE.unlink(missing_ok=True)
-    except Timeout as error:
-        raise RuntimeError(f"Ğ¡ĞµÑ€Ğ²ĞµÑ€ ĞµÑ‰Ñ‘ Ğ·Ğ°Ğ²ĞµÑ€ÑˆĞ°ĞµÑ‚ Ñ€Ğ°Ğ±Ğ¾Ñ‚Ñƒ. Ğ–ÑƒÑ€Ğ½Ğ°Ğ»: {LOG}") from error
-    print("FruitLens Ğ¾ÑÑ‚Ğ°Ğ½Ğ¾Ğ²Ğ»ĞµĞ½.")
-
-
-def reset_db():
-    from filelock import Timeout
-    from backend.storage import clear_user_storage, database_path, storage_lock
-
-    path = database_path()
-    print(f"Ğ¥Ñ€Ğ°Ğ½Ğ¸Ğ»Ğ¸Ñ‰Ğµ FruitLens: {path}")
-    try:
-        with server_lock():
-            pass
-    except Timeout as error:
-        raise RuntimeError("FruitLens Ğ·Ğ°Ğ¿ÑƒÑ‰ĞµĞ½. Ğ¡Ğ½Ğ°Ñ‡Ğ°Ğ»Ğ° Ğ¾ÑÑ‚Ğ°Ğ½Ğ¾Ğ²Ğ¸Ñ‚Ğµ ÑĞµÑ€Ğ²ĞµÑ€.") from error
-    if not path.is_file():
-        print("ĞŸĞ¾Ğ»ÑŒĞ·Ğ¾Ğ²Ğ°Ñ‚ĞµĞ»ÑŒÑĞºĞ°Ñ Ğ±Ğ°Ğ·Ğ° ĞµÑ‰Ñ‘ Ğ½Ğµ ÑĞ¾Ğ·Ğ´Ğ°Ğ½Ğ°.")
-        return
-    # Hold the same lock as the FastAPI lifespan, including direct Uvicorn starts.
-    try:
-        with storage_lock(path):
-            if input("Ğ£Ğ´Ğ°Ğ»Ğ¸Ñ‚ÑŒ ÑĞ½Ğ¸Ğ¼ĞºĞ¸, Ğ·Ğ°Ğ¿Ğ¸ÑĞ¸ Ğ¸ Ñ†ĞµĞ»Ğ¸? Ğ’Ğ²ĞµĞ´Ğ¸Ñ‚Ğµ RESET: ").strip() != "RESET":
-                print("Ğ¡Ğ±Ñ€Ğ¾Ñ Ğ¾Ñ‚Ğ¼ĞµĞ½Ñ‘Ğ½.")
-                return
-            clear_user_storage(path)
-    except Timeout as error:
-        raise RuntimeError("Ğ¥Ñ€Ğ°Ğ½Ğ¸Ğ»Ğ¸Ñ‰Ğµ Ğ¸ÑĞ¿Ğ¾Ğ»ÑŒĞ·ÑƒĞµÑ‚ÑÑ. Ğ¡Ğ½Ğ°Ñ‡Ğ°Ğ»Ğ° Ğ¾ÑÑ‚Ğ°Ğ½Ğ¾Ğ²Ğ¸Ñ‚Ğµ ÑĞµÑ€Ğ²ĞµÑ€.") from error
-    print("ĞŸĞ¾Ğ»ÑŒĞ·Ğ¾Ğ²Ğ°Ñ‚ĞµĞ»ÑŒÑĞºĞ¾Ğµ Ñ…Ñ€Ğ°Ğ½Ğ¸Ğ»Ğ¸Ñ‰Ğµ Ğ¾Ñ‡Ğ¸Ñ‰ĞµĞ½Ğ¾.")
-
-
-def main():
-    os.chdir(ROOT)
-    if len(sys.argv) == 4 and sys.argv[1] == "_serve":
-        serve(int(sys.argv[2]), sys.argv[3])
-        return 0
-
-    if sys.argv[1:] == ["_prepared"]:
-        return 0 if prepared() else 1
-    if sys.argv[1:] == ["_prepare_model"]:
-        prepare_model()
-        return 0
-    if sys.argv[1:] == ["_install_environment"]:
-        install_environment()
-        return 0
-
-    parser = argparse.ArgumentParser(description="Ğ›Ğ¾ĞºĞ°Ğ»ÑŒĞ½Ğ¾Ğµ Ğ¿Ñ€Ğ¸Ğ»Ğ¾Ğ¶ĞµĞ½Ğ¸Ğµ FruitLens")
-    commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("install", help="Ğ¿Ğ¾Ğ´Ğ³Ğ¾Ñ‚Ğ¾Ğ²Ğ¸Ñ‚ÑŒ Ğ¾ĞºÑ€ÑƒĞ¶ĞµĞ½Ğ¸Ğµ, Ğ²ĞµÑĞ° Ğ¸ Ğ¸Ğ½Ñ‚ĞµÑ€Ñ„ĞµĞ¹Ñ")
-    launch = commands.add_parser("start", help="Ğ·Ğ°Ğ¿ÑƒÑÑ‚Ğ¸Ñ‚ÑŒ Ğ»Ğ¾ĞºĞ°Ğ»ÑŒĞ½Ñ‹Ğ¹ ÑĞµÑ€Ğ²ĞµÑ€")
-    launch.add_argument("--port", type=int, default=os.environ.get("UVICORN_PORT") or None)
-    commands.add_parser("stop", help="Ğ¾ÑÑ‚Ğ°Ğ½Ğ¾Ğ²Ğ¸Ñ‚ÑŒ Ğ»Ğ¾ĞºĞ°Ğ»ÑŒĞ½Ñ‹Ğ¹ ÑĞµÑ€Ğ²ĞµÑ€")
-    commands.add_parser("status", help="Ğ¿Ğ¾ĞºĞ°Ğ·Ğ°Ñ‚ÑŒ ÑĞ¾ÑÑ‚Ğ¾ÑĞ½Ğ¸Ğµ Ğ¸ Ğ°Ğ´Ñ€ĞµÑ")
-    commands.add_parser("reset-db", aliases=["clear_bd"], help="Ğ¾Ñ‡Ğ¸ÑÑ‚Ğ¸Ñ‚ÑŒ ÑĞ½Ğ¸Ğ¼ĞºĞ¸, Ğ·Ğ°Ğ¿Ğ¸ÑĞ¸ Ğ¸ Ñ†ĞµĞ»Ğ¸")
-    args = parser.parse_args()
-    if args.command == "install":
-        if sys.platform.startswith("linux"):
-            return subprocess.call([ROOT / "fruitlens", "install"])
-        install_environment()
-        subprocess.run([PYTHON, "-m", "scripts.app", "_prepare_model"], check=True)
-        return 0
-    if args.command == "start" and args.port is not None and not 1 <= args.port <= 65535:
-        parser.error("--port Ğ´Ğ¾Ğ»Ğ¶ĞµĞ½ Ğ±Ñ‹Ñ‚ÑŒ Ñ‡Ğ¸ÑĞ»Ğ¾Ğ¼ Ğ¾Ñ‚ 1 Ğ´Ğ¾ 65535")
-    if Path(sys.prefix).resolve() != ENV.resolve():
-        if not PYTHON.is_file():
-            if args.command == "stop" and not STATE.exists():
-                print("FruitLens Ğ½Ğµ Ğ·Ğ°Ğ¿ÑƒÑ‰ĞµĞ½.")
-                return 0
-            raise RuntimeError("Ğ¡Ğ½Ğ°Ñ‡Ğ°Ğ»Ğ° Ğ²Ñ‹Ğ¿Ğ¾Ğ»Ğ½Ğ¸Ñ‚Ğµ python -m scripts.app install.")
-        return subprocess.call([PYTHON, "-m", "scripts.app", *sys.argv[1:]])
-
-    from filelock import FileLock
-    RUNTIME.mkdir(exist_ok=True)
-    with FileLock(RUNTIME / "app-command.lock", timeout=TIMEOUT):
-        if args.command == "start":
-            start(args.port)
-        elif args.command == "status":
-            status()
-        elif args.command == "stop":
-            stop()
-        else:
-            reset_db()
-    return 0
-
-
-if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except KeyboardInterrupt:
-        raise SystemExit(130)
-    except EOFError:
-        print("Ğ¡Ğ±Ñ€Ğ¾Ñ Ğ¾Ñ‚Ğ¼ĞµĞ½Ñ‘Ğ½.")
-    except (OSError, ValueError, RuntimeError, HTTPException, sqlite3.Error, subprocess.SubprocessError, KeyError) as error:
-        message = f"FruitLens: {error}"
-        print(message, file=sys.stderr)
-        if RUNTIME.is_dir() and sys.argv[1:2] in (["start"], ["stop"], ["status"], ["clear_bd"], ["reset-db"]):
-            with LOG.open("a", encoding="utf-8") as stream:
-                print(message, file=stream)
-        raise SystemExit(1)
+Bˆ[ÙN‚ˆ™\Ù]ÙŠ
+Bˆ™]\›ˆ‚‚šYˆ×Û˜[YW×ÈOH—×ÛXZ[—×È‚ˆN‚ˆ˜Z\ÙHŞ\İ[Q^]
+XZ[Š
+JBˆ^Ù\Ù^X›Ø\™[\œ\‚ˆ˜Z\ÙHŞ\İ[Q^]
+LÌ
+Bˆ^Ù\SÑ‘\œ›Ü‚ˆš[
+´(t,t`4/´`H4/´`´/4-t/tdt/KˆŠBˆ^Ù\
+ÔÑ\œ›Ü‹˜[YQ\œ›Ü‹[[YQ\œ›Ü‹^Ù\[Û‹Ü[]LË‘\œ›Ü‹İXœ›ØÙ\ÜË”İXœ›ØÙ\ÜÑ\œ›Ü‹Ù^Q\œ›ÜŠH\È\œ›Ü‚ˆY\ÜØYÙHHˆ‘œZ][œÎˆÙ\œ›ÜŸH‚ˆš[
+Y\ÜØYÙKš[O\Ş\Ëœİ\œŠBˆYˆ•S•SQKš\×Ù\Š
+H[™Ş\Ë˜\™İ–ÌNŒ—H[ˆ
+Èœİ\—KÈœİÜ—KÈœİ]\È—KÈ˜ÛX\—Ø™—JN‚ˆÚ]ÑË›Ü[Š˜H‹[˜ÛÙ[™ÏH]‹NŠH\Èİ™X[N‚ˆš[
+Y\ÜØYÙKš[O\İ™X[JBˆ˜Z\ÙHŞ\İ[Q^]
+JB
