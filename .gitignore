@@ -75,3 +75,9 @@ node_modules/
 *.pfx
 credentials*.json
 secrets*.json
+
+# Модели, необходимые для запуска и воспроизведения
+!models/
+models/*
+!models/fruitlens_negative_v1_best.pt
+!models/yolov8s-oiv7.pt

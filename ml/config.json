@@ -1,7 +1,7 @@
 {
-  "weights": "models/yolov8s-oiv7.pt",
-  "confidence": 0.25,
-  "nms_iou": 0.70,
+  "weights": "models/fruitlens_negative_v1_best.pt",
+  "confidence": 0.30,
+  "nms_iou": 0.50,
   "imgsz": 640,
   "device": "cpu"
 }
