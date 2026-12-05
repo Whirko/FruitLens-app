@@ -1,0 +1,92 @@
+#!/bin/bash
+set -euo pipefail
+
+cd -P -- "$(dirname -- "$0")"
+root=$PWD
+command=${1:-help}
+case "$command" in
+    help|-h|--help)
+        cat <<'HELP'
+Управление локальным FruitLens
+  ./fruitlens start [--port 8000]   Подготовить приложение и запустить сервер
+  ./fruitlens install               Подготовить окружение, интерфейс и модель
+  ./fruitlens status                Показать состояние, адрес и журнал
+  ./fruitlens stop                  Остановить экземпляр из этой папки
+  ./fruitlens clear_bd              Очистить пользовательскую SQLite после ввода RESET
+  ./fruitlens reset-db              То же, что clear_bd
+  ./fruitlens help                  Показать команды
+HELP
+        exit 0 ;;
+    start|install|status|stop|clear_bd|reset-db) ;;
+    *) echo "Неизвестная команда: $command. Справка: ./fruitlens help" >&2; exit 2 ;;
+esac
+if [[ $command != start && $# -ne 1 ]]; then
+    echo "Лишние аргументы. Справка: ./fruitlens help" >&2
+    exit 2
+fi
+py="$root/.venv-app/bin/python"
+log="$root/runtime/install.log"
+
+# The same lock also serializes first launches before Python is available.
+mkdir -p .local runtime
+exec 9>.local/launcher.lock
+flock -x 9
+
+supports_app_python() {
+    [[ -x "$py" ]] && "$py" -I -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12) or sys.prefix == sys.base_prefix)'
+}
+
+prepare=false
+case "$command" in
+    start|install) prepare=true ;;
+    clear_bd|reset-db)
+        if [[ ! -x "$py" ]]; then
+            dbdir=${FRUITLENS_DATA_DIR:-$root/runtime}
+            case "$dbdir" in
+                '~') dbdir=$HOME ;;
+                '~/'*) dbdir="$HOME/${dbdir:2}" ;;
+            esac
+            database=$(realpath -m -- "$dbdir/fruitlens.sqlite3")
+            if [[ ! -f "$database" ]]; then
+                echo "Хранилище FruitLens: $database"
+                echo "Пользовательская база ещё не создана."
+                exit 0
+            fi
+            prepare=true
+        fi ;;
+    status|stop)
+        if [[ ! -x "$py" ]]; then
+            if ! flock -n runtime/app-server.lock true; then
+                echo "Процесс удерживает блокировку, окружение недоступно. Журнал: $root/runtime/app.log" >&2
+                exit 1
+            fi
+            if [[ -f runtime/app-server.json ]]; then
+                echo "FruitLens остановлен. Сохранилась запись предыдущего запуска."
+                if [[ $command == stop ]]; then rm -- runtime/app-server.json; fi
+            else
+                echo "FruitLens не запущен."
+            fi
+            echo "Журнал: $root/runtime/app.log"
+            exit 0
+        fi ;;
+esac
+if [[ $prepare == true ]] && { ! supports_app_python || ! "$py" -m scripts.app _prepared; }; then
+    echo "Подготовка FruitLens. Журнал: $log"
+    # Match the Linux filelock lease used by _serve, including legacy launches.
+    if ! flock -n runtime/app-server.lock bash scripts/bootstrap.sh >>"$log" 2>&1; then
+        tail -n 12 "$log" >&2
+        echo "Не удалось подготовить FruitLens. Если сервер работает, сначала выполните stop. Повтор: ./fruitlens install. Журнал: $log" >&2
+        exit 1
+    fi
+fi
+
+if [[ $command == install ]]; then
+    if ! "$py" -m scripts.app _prepare_model >>"$log" 2>&1; then
+        tail -n 10 "$log" >&2
+        echo "Ошибка подготовки модели. Журнал: $log" >&2
+        exit 1
+    fi
+    echo "FruitLens готов к запуску. Журнал: $log"
+else
+    "$py" -m scripts.app "$@" || { rc=$?; echo "Журнал сервера: $root/runtime/app.log" >&2; exit "$rc"; }
+fi

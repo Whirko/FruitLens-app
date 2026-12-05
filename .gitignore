@@ -62,3 +62,16 @@ playwright-report/
 !/frontend/public/photos/orange.webp
 !/frontend/public/photos/orchard.webp
 !/frontend/public/photos/pear.webp
+
+# Local dependencies, credentials and transient databases
+node_modules/
+*.db-wal
+*.db-shm
+*-wal
+*-shm
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json

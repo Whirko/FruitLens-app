@@ -17,23 +17,24 @@ def local_detection(image):
     return detect(image)
 
 
+def warm_detector():
+    from PIL import Image
+    from ml.detector import get_detector
+    try:
+        get_detector().predict(Image.new("RGB", (32, 32)))
+    except Exception as exc:
+        raise RuntimeError(f"Не удалось загрузить модель FruitLens: {exc}") from exc
+
+
 def create_app(data_dir=None, detector=local_detection):
     @asynccontextmanager
     async def lifespan(app):
         with storage_lock(app.state.db):
             if detector is local_detection:
-                from ml.detector import get_detector, selected_release, settings, weights_path
+                from ml.detector import selected_release, weights_path
 
-                try:
-                    config = settings()
-                    if selected_release():
-                        from PIL import Image
-                        # Exercise the serialized model, device and inference operators before readiness.
-                        get_detector(config).predict(Image.new("RGB", (32, 32)))
-                    elif weights_path(config).is_file():
-                        get_detector(config)
-                except Exception as exc:
-                    raise RuntimeError(f"Не удалось загрузить модель FruitLens: {exc}") from exc
+                if selected_release() or weights_path().is_file():
+                    warm_detector()
             initialize(app.state.db)
             yield
 

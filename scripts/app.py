@@ -2,10 +2,14 @@
 import argparse
 from contextlib import closing
 from http.client import HTTPConnection, HTTPException
+import errno
+import hashlib
+from importlib.metadata import PackageNotFoundError, version
 import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import socket
 import sqlite3
@@ -27,14 +31,72 @@ HOST = "127.0.0.1"
 TIMEOUT = 60
 
 
-def install():
+STAMP = ENV / ".fruitlens-install"
+INSTALLING = ENV / ".fruitlens-installing"
+
+
+def install_fingerprint():
+    files = [ROOT / path for path in ("requirements.txt", "backend/requirements.txt", "constraints.txt")]
+    frontend = ROOT / "frontend"
+    files.extend(path for path in frontend.iterdir() if path.is_file())
+    files.append(frontend / "tests/package.json")
+    for folder in ("public", "src"):
+        files.extend(path for path in (frontend / folder).rglob("*") if path.is_file())
+    digest = hashlib.sha256()
+    for path in sorted(files):
+        digest.update(str(path.relative_to(ROOT)).encode() + b"\0")
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def prepared():
+    dist = ROOT / "frontend/dist"
+    index = dist / "index.html"
+    if INSTALLING.exists() or not index.is_file():
+        return False
+    assets = re.findall(r'(?:src|href)="/(assets/[^"]+)"', index.read_text())
+    if not assets or not all((dist / asset).is_file() for asset in assets):
+        return False
+    try:
+        from packaging.requirements import Requirement
+        for path in ("requirements.txt", "backend/requirements.txt"):
+            for line in (ROOT / path).read_text().splitlines():
+                if not line or line.startswith(("#", "-r ")):
+                    continue
+                req = Requirement(line)
+                if version(req.name) not in req.specifier:
+                    return False
+    except (ImportError, PackageNotFoundError):
+        return False
+    fingerprint = install_fingerprint()
+    if STAMP.is_file():
+        return STAMP.read_text().strip() == fingerprint
+    # Adopt a working installation from the previous launcher without running an installer.
+    if subprocess.run([PYTHON, "-m", "pip", "check"], stdout=subprocess.DEVNULL).returncode:
+        return False
+    STAMP.write_text(fingerprint)
+    return True
+
+
+def prepare_model():
+    from ml.detector import selected_release
+    if not selected_release():
+        from ml.download import prepare_starter
+        prepare_starter(ROOT / "ml/config.json")
+    from backend.main import warm_detector
+    warm_detector()
+
+
+def install_environment():
     if sys.version_info[:2] != (3, 12):
         raise RuntimeError("Для установки запустите команду с Python 3.12.")
     npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
     if npm is None:
         raise RuntimeError("Установите Node.js и npm.")
 
-    venv.EnvBuilder(with_pip=True).create(ENV)
+    if not PYTHON.is_file():
+        venv.EnvBuilder(with_pip=True).create(ENV)
+    INSTALLING.touch()
     pip = [str(PYTHON), "-m", "pip", "install"]
     # On Linux and Windows x86-64, a GPU wheel also satisfies an unqualified == pin.
     x86_64 = platform.machine().lower() in {"x86_64", "amd64"}
@@ -42,11 +104,11 @@ def install():
     subprocess.run([*pip, "--no-deps", "--index-url", "https://download.pytorch.org/whl/cpu",
                     f"torch==2.7.1{cpu}", f"torchvision==0.22.1{cpu}"], check=True)
     subprocess.run([*pip, "-r", "requirements.txt", "-c", "constraints.txt"], check=True)
-    if not os.environ.get("FRUITLENS_RELEASE"):
-        subprocess.run([PYTHON, "-m", "ml.download"], check=True)
+    subprocess.run([PYTHON, "-m", "pip", "check"], check=True)
     subprocess.run([npm, "--prefix", "frontend", "ci", "--include=dev", "--workspaces=false"], check=True)
     subprocess.run([npm, "--prefix", "frontend", "run", "build"], check=True)
-    print("FruitLens установлен. Запуск: python -m scripts.app start")
+    STAMP.write_text(install_fingerprint())
+    INSTALLING.unlink()
 
 
 def read_state():
@@ -73,14 +135,19 @@ def server_lock():
     return FileLock(RUNTIME / "app-server.lock", timeout=0)
 
 
-def serving_socket(port):
+def serving_socket(port, *, allow_fallback=False):
     listener = socket.socket()
     try:
         if os.name == "nt":
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         else:
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        listener.bind((HOST, port))
+        try:
+            listener.bind((HOST, port))
+        except OSError as error:
+            if not allow_fallback or error.errno != errno.EADDRINUSE:
+                raise
+            listener.bind((HOST, 0))
         listener.listen()
     except OSError as error:
         listener.close()
@@ -107,9 +174,14 @@ def serve(port, token):
 
     with server_lock():
         # A caller that timed out may already have abandoned this launch.
-        if (read_state() or {}).get("token") != token or matches(STOP, token):
+        state = read_state()
+        if not state or state["token"] != token or matches(STOP, token):
             return
-        with serving_socket(port) as listener:
+        with serving_socket(port, allow_fallback=state.get("auto_port", False)) as listener:
+            actual_port = listener.getsockname()[1]
+            if actual_port != port:
+                state["port"] = actual_port
+                STATE.write_text(json.dumps(state), encoding="utf-8")
             server = LocalServer(uvicorn.Config(
                 "backend.main:app", host=HOST, port=port, workers=1, timeout_graceful_shutdown=15,
             ))
@@ -131,6 +203,8 @@ def start(port):
 
     from ml.detector import selected_release, sha256
 
+    auto_port = port is None
+    port = 8000 if auto_port else port
     manifest = selected_release()
     digest = sha256(manifest) if manifest else None
     token = uuid4().hex
@@ -139,9 +213,13 @@ def start(port):
             if not (ROOT / "frontend/dist/index.html").is_file():
                 raise RuntimeError("Интерфейс не собран. Выполните python -m scripts.app install.")
             # Report a busy port immediately. The child binds the actual server socket.
-            with serving_socket(port):
-                pass
-            STATE.write_text(json.dumps({"port": port, "token": token, "release_sha256": digest}), encoding="utf-8")
+            if not auto_port:
+                with serving_socket(port):
+                    pass
+            if not manifest:
+                from ml.download import prepare_starter
+                prepare_starter(ROOT / "ml/config.json")
+            STATE.write_text(json.dumps({"port": port, "auto_port": auto_port, "token": token, "release_sha256": digest}), encoding="utf-8")
     except Timeout:
         state = read_state()
         if state is None or not matches(READY, state["token"]):
@@ -165,10 +243,16 @@ def start(port):
         deadline = time.monotonic() + TIMEOUT
         while process.poll() is None and time.monotonic() < deadline:
             if matches(READY, token):
-                if not weights_ready(port):
+                state = read_state()
+                if not state or state["token"] != token:
+                    raise RuntimeError("Не удалось подтвердить адрес управляемого сервера.")
+                actual_port = state["port"]
+                if not weights_ready(actual_port):
                     raise RuntimeError("Веса недоступны. Выполните install или проверьте выбранную модель.")
                 started = True
-                print(f"FruitLens готов: http://{HOST}:{port}")
+                if actual_port != port:
+                    print(f"Порт {port} занят. Выбран свободный порт {actual_port}.")
+                print(f"FruitLens готов: http://{HOST}:{actual_port}")
                 return
             time.sleep(0.1)
         errors = LOG.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -184,6 +268,28 @@ def start(port):
                 process.kill()
                 process.wait()
             STATE.unlink(missing_ok=True)
+
+
+def status():
+    from filelock import Timeout
+
+    print(f"Журнал: {LOG}")
+    try:
+        with server_lock():
+            if STATE.exists():
+                print("FruitLens остановлен. Сохранилась запись предыдущего запуска.")
+            else:
+                print("FruitLens не запущен.")
+            return
+    except Timeout:
+        pass
+    state = read_state()
+    if not state or not matches(READY, state["token"]):
+        print("Процесс FruitLens запущен, готовность ещё не подтверждена.")
+        return
+    if not weights_ready(state["port"]):
+        raise RuntimeError("У работающего сервера недоступны веса.")
+    print(f"FruitLens готов: http://{HOST}:{state['port']}")
 
 
 def stop():
@@ -215,6 +321,11 @@ def reset_db():
 
     path = database_path()
     print(f"Хранилище FruitLens: {path}")
+    try:
+        with server_lock():
+            pass
+    except Timeout as error:
+        raise RuntimeError("FruitLens запущен. Сначала остановите сервер.") from error
     if not path.is_file():
         print("Пользовательская база ещё не создана.")
         return
@@ -236,18 +347,31 @@ def main():
         serve(int(sys.argv[2]), sys.argv[3])
         return 0
 
+    if sys.argv[1:] == ["_prepared"]:
+        return 0 if prepared() else 1
+    if sys.argv[1:] == ["_prepare_model"]:
+        prepare_model()
+        return 0
+    if sys.argv[1:] == ["_install_environment"]:
+        install_environment()
+        return 0
+
     parser = argparse.ArgumentParser(description="Локальное приложение FruitLens")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("install", help="подготовить окружение, веса и интерфейс")
     launch = commands.add_parser("start", help="запустить локальный сервер")
-    launch.add_argument("--port", type=int, default=os.environ.get("UVICORN_PORT") or "8000")
+    launch.add_argument("--port", type=int, default=os.environ.get("UVICORN_PORT") or None)
     commands.add_parser("stop", help="остановить локальный сервер")
-    commands.add_parser("reset-db", help="очистить снимки, записи и цели")
+    commands.add_parser("status", help="показать состояние и адрес")
+    commands.add_parser("reset-db", aliases=["clear_bd"], help="очистить снимки, записи и цели")
     args = parser.parse_args()
     if args.command == "install":
-        install()
+        if sys.platform.startswith("linux"):
+            return subprocess.call([ROOT / "fruitlens", "install"])
+        install_environment()
+        subprocess.run([PYTHON, "-m", "scripts.app", "_prepare_model"], check=True)
         return 0
-    if args.command == "start" and not 1 <= args.port <= 65535:
+    if args.command == "start" and args.port is not None and not 1 <= args.port <= 65535:
         parser.error("--port должен быть числом от 1 до 65535")
     if Path(sys.prefix).resolve() != ENV.resolve():
         if not PYTHON.is_file():
@@ -262,6 +386,8 @@ def main():
     with FileLock(RUNTIME / "app-command.lock", timeout=TIMEOUT):
         if args.command == "start":
             start(args.port)
+        elif args.command == "status":
+            status()
         elif args.command == "stop":
             stop()
         else:
@@ -276,6 +402,10 @@ if __name__ == "__main__":
         raise SystemExit(130)
     except EOFError:
         print("Сброс отменён.")
-    except (OSError, ValueError, RuntimeError, HTTPException, sqlite3.Error, subprocess.SubprocessError) as error:
-        print(f"FruitLens: {error}", file=sys.stderr)
+    except (OSError, ValueError, RuntimeError, HTTPException, sqlite3.Error, subprocess.SubprocessError, KeyError) as error:
+        message = f"FruitLens: {error}"
+        print(message, file=sys.stderr)
+        if RUNTIME.is_dir() and sys.argv[1:2] in (["start"], ["stop"], ["status"], ["clear_bd"], ["reset-db"]):
+            with LOG.open("a", encoding="utf-8") as stream:
+                print(message, file=stream)
         raise SystemExit(1)
