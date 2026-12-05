@@ -91,15 +91,14 @@ def prepare_model():
 def install_environment():
     if sys.version_info[:2] != (3, 12):
         raise RuntimeError("Для установки запустите команду с Python 3.12.")
-    npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
-    if npm is None or shutil.which("node") is None:
-        raise RuntimeError("Установите Node.js 22 x64 с npm, добавьте его в PATH и откройте новую консоль.")
-
     if os.name == "nt":
-        node_ok = subprocess.call(["node", "-e",
-            "process.exit(process.arch === 'x64' && parseInt(process.versions.node) >= 22 ? 0 : 1)"])
-        if node_ok:
-            raise RuntimeError("Установите Node.js 22 x64 с npm и откройте новую консоль.")
+        from scripts.windows_node import resolve_npm
+        npm, npm_env = resolve_npm(ROOT)
+    else:
+        npm, npm_env = shutil.which("npm"), None
+        if npm is None or shutil.which("node") is None:
+            raise RuntimeError("Для сборки интерфейса нужны Node.js и npm.")
+
     if not PYTHON.is_file() or subprocess.call(
         [PYTHON, "-m", "pip", "--version"], stdout=subprocess.DEVNULL
     ):
@@ -113,8 +112,9 @@ def install_environment():
                     f"torch==2.7.1{cpu}", f"torchvision==0.22.1{cpu}"], check=True)
     subprocess.run([*pip, "-r", "requirements.txt", "-c", "constraints.txt"], check=True)
     subprocess.run([PYTHON, "-c", "from scripts.testing import install_test_dependencies; install_test_dependencies()"], check=True)
-    subprocess.run([npm, "--prefix", "frontend", "ci", "--include=dev", "--workspaces=true", "--include-workspace-root"], check=True)
-    subprocess.run([npm, "--prefix", "frontend", "run", "build"], check=True)
+    subprocess.run([npm, "--prefix", "frontend", "ci", "--include=dev", "--workspaces=true", "--include-workspace-root"],
+                   check=True, env=npm_env)
+    subprocess.run([npm, "--prefix", "frontend", "run", "build"], check=True, env=npm_env)
     STAMP.write_text(install_fingerprint())
     INSTALLING.unlink()
 

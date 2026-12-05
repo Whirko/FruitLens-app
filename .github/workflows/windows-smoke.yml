@@ -16,15 +16,26 @@ jobs:
         with:
           python-version: '3.12'
           architecture: x64
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          architecture: x64
       - name: Install on first start, restart and verify the saved photo
         shell: pwsh
         working-directory: Проверка FruitLens
         run: |
           $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'source.zip'
+          git archive --format=zip --prefix=FruitLens-app-main/ -o $zip HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }
+          $unpacked = Join-Path $env:RUNNER_TEMP 'Из загрузок'
+          Expand-Archive -LiteralPath $zip -DestinationPath $unpacked
+          Set-Location (Join-Path $unpacked 'FruitLens-app-main')
+          foreach ($item in '.git', '.local/runtimes', '.venv-app', 'frontend/dist', 'frontend/node_modules') {
+            if (Test-Path $item) { throw "Unexpected item in ZIP: $item" }
+          }
+
+          $env:PATH = (($env:PATH -split ';') | Where-Object {
+            $_ -and !(Test-Path -LiteralPath (Join-Path $_ 'node.exe')) -and
+                    !(Test-Path -LiteralPath (Join-Path $_ 'npm.cmd'))
+          }) -join ';'
+          if (Get-Command node.exe,npm.cmd -ErrorAction SilentlyContinue) { throw 'Node/npm still in PATH' }
           $env:FRUITLENS_DATA_DIR = Join-Path $env:RUNNER_TEMP 'Снимки FruitLens'
           function Invoke-FruitLens([string]$command) {
             .\fruitlens.cmd $command
@@ -38,6 +49,8 @@ jobs:
           $busy.Start()
           Invoke-FruitLens start
           try {
+            $runtime = Get-Item '.local/runtimes/node-v22.23.5-win-x64'
+            $stamp = New-Item (Join-Path $runtime.FullName 'smoke-reuse') -ItemType File
             $first = Read-State
             if ($first.port -eq 8000) { throw 'Occupied port reused' }
             $url = "http://127.0.0.1:$($first.port)"
@@ -58,6 +71,8 @@ jobs:
           } finally { $busy.Stop() }
           New-Item .venv-app/.fruitlens-installing -ItemType File | Out-Null
           Invoke-FruitLens install
+          if (!(Test-Path $stamp.FullName)) { throw 'Portable Node was replaced during rebuild' }
+          if (Get-Command node.exe,npm.cmd -ErrorAction SilentlyContinue) { throw 'Node leaked into PATH' }
           Invoke-FruitLens start
           try {
             $url = "http://127.0.0.1:$((Read-State).port)"

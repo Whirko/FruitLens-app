@@ -38,7 +38,7 @@ export FRUITLENS_DATA_DIR="$(mktemp -d)"
 ./fruitlens stop
 ./fruitlens install
 .venv-app/bin/python -m pip check
-.venv-app/bin/python -m pytest -q tests/test_backend.py tests/test_launcher.py tests/test_model_catalog.py
+.venv-app/bin/python -m pytest -q tests/test_backend.py tests/test_launcher.py tests/test_windows_node.py tests/test_model_catalog.py
 FRUITLENS_CHROMIUM="$(command -v chromium)" ./fruitlens test-e2e
 ```
 
@@ -56,6 +56,8 @@ Playwright использует порт 18761 и отдельные свобо�
 Команда `./fruitlens test` также включает `tests/test_offline_inference.py` (реальный CPU-инференс без сети) и `tests/test_jury_acceptance.py` (сравнение API и пакетного прогона на примерах). Эти два теста исключены из данной функциональной приёмки. В предыдущей приёмке сообщалось о 42 прошедших pytest со штатными весами и техническим релизом и 14 браузерных сценариях. Конкурсные метрики и результаты обучения учитываются отдельно.
 
 ## Windows x64
+
+### Предыдущая проверка с заранее установленным Node.js
 
 **Нативная проверка прошла на Windows Server 2022 x64** из PowerShell в папке `Проверка FruitLens`. Runner подготовил CPython 3.12.10, Node.js 22.23.5 и npm 10.9.9. В чистой копии приложение установило CPU-пакеты в новое окружение, выполнило `pip check`, установило зависимости через `npm.cmd ci`, собрало UI и подготовило штатные веса. [Журнал GitHub Actions](https://github.com/Whirko/FruitLens-app/actions/runs/47511919655) · [Сценарий проверки](../.github/workflows/windows-smoke.yml)
 
