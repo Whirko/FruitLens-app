@@ -36,7 +36,7 @@ FruitLens помогает вести дневник питания по фот�
 
 React и TypeScript отображают сканер и дневник (`frontend/`), Vite собирает интерфейс. Uvicorn запускает FastAPI (`backend/`). Pillow декодирует фото с учётом EXIF, локальный детектор (`ml/`) возвращает рамки, SQLite хранит исходные байты, детекции и порции. [HTTP API](docs/API.md) · [Зависимости Python](requirements.txt) · [npm lockfile](frontend/package-lock.json)
 
-На Linux `./fruitlens test` запускает pytest, `./fruitlens test-e2e` — браузерные сценарии Chromium. Для функциональной приёмки без оценки модели в отчёте приведена отдельная команда pytest. [Проверки Linux и нативной Windows](docs/TESTING.md)
+На Linux `./fruitlens test` запускает pytest, `./fruitlens test-e2e` — браузерные сценарии Chromium. Для функциональной приёмки без оценки модели в отчёте приведена отдельная команда pytest. [Проверки Linux и нативной Windows](docs/TESTING.md) · [Версия приложения для приёмки](https://github.com/Whirko/FruitLens-app/commit/830428f028f4d191a74ee4907be35647196cfb25)
 
 ## Данные, модель и обучение
 
