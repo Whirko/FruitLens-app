@@ -1,0 +1,73 @@
+name: Windows launcher smoke
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Проверка FruitLens
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          architecture: x64
+      - name: Install on first start, restart and verify the saved photo
+        shell: pwsh
+        working-directory: Проверка FruitLens
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:FRUITLENS_DATA_DIR = Join-Path $env:RUNNER_TEMP 'Снимки FruitLens'
+          function Invoke-FruitLens([string]$command) {
+            .\fruitlens.cmd $command
+            if ($LASTEXITCODE -ne 0) { throw "fruitlens.cmd $command failed ($LASTEXITCODE)" }
+          }
+          function Read-State { Get-Content runtime/app-server.json -Raw | ConvertFrom-Json }
+
+          Invoke-FruitLens help
+          $busy = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 8000)
+          $busy.Server.ExclusiveAddressUse = $true
+          $busy.Start()
+          Invoke-FruitLens start
+          try {
+            $first = Read-State
+            if ($first.port -eq 8000) { throw 'Occupied port reused' }
+            $url = "http://127.0.0.1:$($first.port)"
+            if ((Invoke-WebRequest "$url/").StatusCode -ne 200) { throw 'UI unavailable' }
+            Invoke-FruitLens status
+            Invoke-FruitLens start
+            if ((Read-State).token -ne $first.token) { throw 'Second server started' }
+            $photo = Get-Item examples/public/banana.jpg
+            $scan = Invoke-RestMethod "$url/api/scan" -Method Post -Form @{file=$photo}
+            $scene = Invoke-RestMethod "$url/api/history" -Method Post -ContentType application/json -Body (
+              @{scan_id=$scan.id; date='2026-03-07'} | ConvertTo-Json
+            )
+          } finally { Invoke-FruitLens stop }
+
+          try {
+            .\fruitlens.cmd start --port 8000
+            if ($LASTEXITCODE -eq 0) { throw 'Accepted an occupied explicit port' }
+          } finally { $busy.Stop() }
+          New-Item .venv-app/.fruitlens-installing -ItemType File | Out-Null
+          Invoke-FruitLens install
+          Invoke-FruitLens start
+          try {
+            $url = "http://127.0.0.1:$((Read-State).port)"
+            $saved = Invoke-RestMethod "$url/api/history/$($scene.id)"
+            if ($saved.id -ne $scene.id -or $saved.date -ne $scene.date) { throw 'Scene mismatch' }
+            if ((ConvertTo-Json $saved.detections -Depth 6) -ne (ConvertTo-Json $scan.detections -Depth 6)) {
+              throw 'Detections changed on restart'
+            }
+            $copy = Join-Path $env:RUNNER_TEMP 'reopened.jpg'
+            Invoke-WebRequest "$url$($saved.image_url)" -OutFile $copy
+            if ((Get-FileHash $copy).Hash -ne (Get-FileHash $photo.FullName).Hash) { throw 'Image mismatch' }
+          } finally { Invoke-FruitLens stop }
+          Invoke-FruitLens status

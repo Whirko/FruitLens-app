@@ -40,6 +40,10 @@ export function PortionForm(props: PortionProps) {
   return allowed.length ? <PortionEditor {...props} fruits={allowed} /> : null
 }
 
+function estimatedMass(fruit: Fruit, scene?: Scene) {
+  return fruit.typical_edible_g * (scene?.counts[fruit.class_name] ?? 0)
+}
+
 function PortionEditor({
   fruits,
   defaultDate,
@@ -49,7 +53,12 @@ function PortionEditor({
 }: PortionProps & { fruits: Fruit[] }) {
   const [date, setDate] = useState(entry?.date || defaultDate)
   const [grams, setGrams] = useState<Record<string, string>>(() =>
-    Object.fromEntries(fruits.map((f) => [f.class_name, String(entry?.grams[f.class_name] ?? '')])),
+    Object.fromEntries(
+      fruits.map((fruit) => {
+        const mass = entry ? entry.grams[fruit.class_name] : scene && estimatedMass(fruit, scene)
+        return [fruit.class_name, String(mass ?? '')]
+      }),
+    ),
   )
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('')
@@ -62,7 +71,7 @@ function PortionEditor({
     const raw = grams[name].trim()
     const value = Number(raw.replace(',', '.'))
     // Allow large photographed groups and valid legacy entries to be reopened.
-    const suggestedMass = fruit.typical_edible_g * (scene?.counts[name] || 0)
+    const suggestedMass = estimatedMass(fruit, scene)
     const limit = Math.min(1_000_000, Math.max(10000, 2 * suggestedMass, entry?.grams[name] || 0))
     const previousValue = entry?.grams[name]
     if (
@@ -113,7 +122,7 @@ function PortionEditor({
             'Измените массу съедобной части или дату записи.'
           ) : scene ? (
             <>
-              <strong>Масса приблизительная.</strong> Введите фактическую массу съедобной части с весов.
+              <strong>Масса приблизительная.</strong> Проверьте вес съедобной части и при необходимости измените его перед сохранением.
             </>
           ) : (
             'Введите массу съедобной части тех фруктов, которые вы съели.'
@@ -130,7 +139,7 @@ function PortionEditor({
                 <strong>{fruitNames[c]}</strong>
                 <small>
                   {scene && !entry && scene.counts[c] > 0
-                    ? 'Оценка ≈ ' + fmt(scene.counts[c] * f.typical_edible_g) + ' г'
+                    ? 'Оценка ≈ ' + fmt(estimatedMass(f, scene)) + ' г'
                     : fmt(f.per100.kcal) + ' ккал / 100 г'}
                 </small>
                 {fruits.length > 1 && (amounts[c] || 0) > 0 && (

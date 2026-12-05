@@ -40,10 +40,11 @@ def run_tests(command):
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     env["OMP_NUM_THREADS"] = "2"
-    # Keep test files and caches inside this checkout, under an ignored directory.
+    # Chromium creates Unix sockets under TMPDIR, with a 108-byte path limit on Linux.
     cache = ROOT / ".cache"
     cache.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="tests-", dir=cache) as directory:
+    temp_root = "/tmp" if command == "test-e2e" and sys.platform == "linux" else cache
+    with tempfile.TemporaryDirectory(prefix="fruitlens-", dir=temp_root) as directory:
         work = Path(directory)
         env.update(FRUITLENS_DATA_DIR=str(work / "db"), TMPDIR=directory,
                    TEMP=directory, TMP=directory, MPLCONFIGDIR=str(work / "matplotlib"),

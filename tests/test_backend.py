@@ -154,8 +154,8 @@ def test_real_process_restart(tmp_path):
     script = """
 import json
 from fastapi.testclient import TestClient
-from backend.main import app
-with TestClient(app) as client:
+from backend.main import create_app
+with TestClient(create_app(detector=lambda image: [])) as client:
     saved, = client.get('/api/history').json()
     print(json.dumps([saved, client.get(saved['image_url']).content.hex(),
                       client.get('/api/diary').json(), client.get('/api/goals').json()]))
@@ -286,6 +286,7 @@ def test_failed_diary_insert_rolls_back_scene_promotion(client):
 
 
 def test_reset_only_clears_user_data_with_confirmation(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr("scripts.app.RUNTIME", tmp_path)
     monkeypatch.setenv('FRUITLENS_DATA_DIR', str(tmp_path))
     deployment = tmp_path / 'deployments.sqlite3'
     with closing(sqlite3.connect(deployment)) as db, db:

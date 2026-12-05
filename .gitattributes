@@ -8,3 +8,4 @@
 *.webp binary
 *.png binary
 *.pdf binary
+*.cmd text eol=crlf

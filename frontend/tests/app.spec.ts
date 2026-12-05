@@ -1,10 +1,17 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Download, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const example = (fruit: string) => path.resolve('..', 'examples', 'public', fruit + '.jpg')
 const field = (page: Page, name: string) => page.getByLabel(name + ', масса в граммах')
 const upload = (page: Page) => page.getByLabel('Файл фотографии')
+
+async function exportedIds(download: Download, format: string): Promise<Set<string>> {
+  const contents = await readFile((await download.path())!, 'utf8')
+  return new Set(format === 'JSON'
+    ? JSON.parse(contents).map((scene: { id: string }) => scene.id)
+    : contents.trim().split(/\r?\n/).slice(1).map(row => row.split(',')[0]))
+}
 
 async function navigate(page: Page, name: string) {
   await page
@@ -19,7 +26,7 @@ async function fits(page: Page) {
   )
 }
 
-// A repeatable input for the real local detector, assembled in memory from the public examples.
+// Compose the 960 × 440 mixed-scene fixture from the public examples.
 async function mixedPhoto(page: Page) {
   const sources = await Promise.all(
     ['apple', 'banana'].map(
@@ -124,7 +131,7 @@ test('Справочник на главной, тема, цели, ручная
   expect(errors).toEqual([])
 })
 
-test('Загрузка с главной, ошибки файла, настоящая детекция, сохранение снимка и экспорт', async ({
+test('Загрузка с главной, ошибки файла, отображение детекций, сохранение снимка и экспорт', async ({
   page,
 }, info) => {
   await page.goto('/')
@@ -142,13 +149,19 @@ test('Загрузка с главной, ошибки файла, настоя�
     buffer: Buffer.from('bad'),
   })
   await expect(page.getByRole('alert')).toContainText('Не удалось прочитать изображение')
+  await file.setInputFiles({
+    name: 'unsupported.gif', mimeType: 'image/gif',
+    buffer: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'),
+  })
+  await expect(page.getByRole('alert')).toContainText('Поддерживаются только фотографии JPEG и PNG')
   await file.setInputFiles(example('apple'))
   await expect(page.getByText('Оценка ≈ 182 г')).toBeVisible({ timeout: 60000 })
-  await expect(field(page, 'Яблоко')).toHaveValue('')
-  await expect(page.getByRole('button', { name: 'Сохранить порцию' })).toBeDisabled()
+  await expect(field(page, 'Яблоко')).toHaveValue('182')
+  await expect(page.getByRole('button', { name: 'Сохранить порцию' })).toBeEnabled()
   await expect(page.locator('.mass-field input')).toHaveCount(1)
   await expect(page.getByText('Масса приблизительная.')).toBeVisible()
   const object = page.getByRole('button', { name: 'Выделить объект 1, Яблоко' })
+  await expect(page.locator('.objects-head small')).toHaveText('Яблоко × 1 · Банан × 0 · Груша × 0 · Апельсин × 0')
   await object.click()
   await expect(object).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.box[data-active=true]')).toHaveCount(1)
@@ -167,23 +180,31 @@ test('Загрузка с главной, ошибки файла, настоя�
   await page.getByLabel('Дата дневника').fill(date)
   await page.locator('.saved-image-row').filter({ hasText: 'apple.jpg' }).click()
   const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('.objects-head small')).toHaveText('Яблоко × 1 · Банан × 0 · Груша × 0 · Апельсин × 0')
   await expect(dialog.locator('.box-apple')).toHaveCount(1)
+  const href = await dialog.getByRole('link', { name: 'Скачать JSON' }).getAttribute('href')
+  const selectedId = new URL(href!, page.url()).searchParams.get('scene_id')
+  expect(selectedId).toBeTruthy()
   for (const format of ['CSV', 'JSON']) {
     const downloaded = page.waitForEvent('download')
     await dialog.getByRole('link', { name: 'Скачать ' + format }).click()
-    expect((await downloaded).suggestedFilename()).toMatch(new RegExp('\\.' + format + '$', 'i'))
+    expect(await exportedIds(await downloaded, format)).toEqual(new Set([selectedId]))
   }
   await dialog.getByRole('button', { name: 'Добавить порцию по снимку' }).click()
   await expect(page.getByText('Оценка ≈ 182 г')).toBeVisible()
-  await expect(field(page, 'Яблоко')).toHaveValue('')
+  await expect(field(page, 'Яблоко')).toHaveValue('182')
   await field(page, 'Яблоко').fill('100')
   await page.getByRole('button', { name: 'Сохранить порцию' }).click()
   await expect(page.locator('.entry-list')).toContainText('100 г')
+  const history = await (await page.request.get('/api/history')).json()
+  const historyIds = new Set(history.map((scene: { id: string }) => scene.id))
   await page.getByText('Экспорт снимков', { exact: true }).click()
   for (const format of ['CSV', 'JSON']) {
     const downloaded = page.waitForEvent('download')
     await page.getByRole('link', { name: 'Скачать ' + format }).click()
-    expect((await downloaded).suggestedFilename()).toBe('fruitlens-history.' + format.toLowerCase())
+    const download = await downloaded
+    expect(download.suggestedFilename()).toBe('fruitlens-history.' + format.toLowerCase())
+    expect(await exportedIds(download, format)).toEqual(historyIds)
   }
   await fits(page)
 })
@@ -208,6 +229,7 @@ test('Пустой PNG даёт повторить сканирование и �
     timeout: 60000,
   })
   await expect(page.locator('.mass-field input')).toHaveCount(0)
+  await expect(page.locator('.objects-head small')).toHaveText('Яблоко × 0 · Банан × 0 · Груша × 0 · Апельсин × 0')
   await expect(page.locator('.object-row')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Сохранить порцию' })).toHaveCount(0)
   await page.getByText('Сохранить только снимок', { exact: true }).click()
@@ -221,7 +243,7 @@ test('Пустой PNG даёт повторить сканирование и �
   await expect(page.getByRole('button', { name: 'Снять фото' })).toBeEnabled()
 })
 
-test('Два яблока и банан: средняя масса, правка КБЖУ и сохранение настоящей сцены', async ({
+test('Два яблока и банан: средняя масса, правка КБЖУ и сохранение сцены', async ({
   page,
 }, info) => {
   await page.goto('/#scanner')
@@ -230,14 +252,15 @@ test('Два яблока и банан: средняя масса, правка
     banana = field(page, 'Банан')
   await expect(page.getByText('Оценка ≈ 364 г')).toBeVisible({ timeout: 60000 })
   await expect(page.getByText('Оценка ≈ 118 г')).toBeVisible()
-  await expect(apple).toHaveValue('')
-  await expect(banana).toHaveValue('')
-  await expect(page.getByRole('button', { name: 'Сохранить порцию' })).toBeDisabled()
+  await expect(apple).toHaveValue('364')
+  await expect(banana).toHaveValue('118')
+  await expect(page.getByRole('button', { name: 'Сохранить порцию' })).toBeEnabled()
   await expect(field(page, 'Груша')).toHaveCount(0)
   await expect(field(page, 'Апельсин')).toHaveCount(0)
+  await expect(page.locator('.objects-head small')).toHaveText('Яблоко × 2 · Банан × 1 · Груша × 0 · Апельсин × 0')
   await expect(page.locator('.box-apple')).toHaveCount(2)
   await expect(page.locator('.box-banana')).toHaveCount(1)
-  await expect(page.getByLabel('Общая калорийность')).toHaveText('—')
+  await expect(page.getByLabel('Общая калорийность')).toHaveText('294,3 ккал')
   if (info.project.name === 'mobile') {
     await page.getByRole('button', { name: 'К порции' }).click()
     await expect(page.getByRole('heading', { name: 'Ваша порция' })).toBeFocused()
@@ -325,12 +348,12 @@ test('Поздний ответ справочника и повторное с�
   await expect(page.locator('.box-banana')).toBeVisible({ timeout: 60000 })
   releaseCatalog()
   await expect(page.getByText('Оценка ≈ 118 г')).toBeVisible()
-  await expect(field(page, 'Банан')).toHaveValue('')
+  await expect(field(page, 'Банан')).toHaveValue('118')
   await field(page, 'Банан').fill('77')
   await page.getByRole('button', { name: 'Новый снимок' }).click()
   await upload(page).setInputFiles(example('apple'))
   await expect(page.getByText('Оценка ≈ 182 г')).toBeVisible()
-  await expect(field(page, 'Яблоко')).toHaveValue('')
+  await expect(field(page, 'Яблоко')).toHaveValue('182')
   await expect(field(page, 'Банан')).toHaveCount(0)
 })
 

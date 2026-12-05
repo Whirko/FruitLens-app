@@ -15,6 +15,7 @@ import socket
 import sqlite3
 import subprocess
 import sys
+import sysconfig
 import time
 from uuid import uuid4
 import venv
@@ -91,10 +92,17 @@ def install_environment():
     if sys.version_info[:2] != (3, 12):
         raise RuntimeError("Для установки запустите команду с Python 3.12.")
     npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
-    if npm is None:
-        raise RuntimeError("Установите Node.js и npm.")
+    if npm is None or shutil.which("node") is None:
+        raise RuntimeError("Установите Node.js 22 x64 с npm, добавьте его в PATH и откройте новую консоль.")
 
-    if not PYTHON.is_file():
+    if os.name == "nt":
+        node_ok = subprocess.call(["node", "-e",
+            "process.exit(process.arch === 'x64' && parseInt(process.versions.node) >= 22 ? 0 : 1)"])
+        if node_ok:
+            raise RuntimeError("Установите Node.js 22 x64 с npm и откройте новую консоль.")
+    if not PYTHON.is_file() or subprocess.call(
+        [PYTHON, "-m", "pip", "--version"], stdout=subprocess.DEVNULL
+    ):
         venv.EnvBuilder(with_pip=True).create(ENV)
     INSTALLING.touch()
     pip = [str(PYTHON), "-m", "pip", "install"]
@@ -145,7 +153,8 @@ def serving_socket(port, *, allow_fallback=False):
         try:
             listener.bind((HOST, port))
         except OSError as error:
-            if not allow_fallback or error.errno != errno.EADDRINUSE:
+            busy = error.errno == errno.EADDRINUSE or getattr(error, "winerror", None) in (10013, 10048)
+            if not allow_fallback or not busy:
                 raise
             listener.bind((HOST, 0))
         listener.listen()
@@ -341,12 +350,50 @@ def reset_db():
     print("Пользовательское хранилище очищено.")
 
 
+def windows_command(command):
+    import msvcrt
+
+    if sys.version_info[:2] != (3, 12) or sysconfig.get_platform() != "win-amd64":
+        raise RuntimeError("Установите Python 3.12 x64.")
+    RUNTIME.mkdir(exist_ok=True)
+    # Serialize setup even before the project has pip or filelock installed.
+    with (RUNTIME / "windows-launch.lock").open("a+b") as lock:
+        lock.seek(0)
+        msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        app = [PYTHON, "-m", "scripts.app"]
+        dispatch = [*app, "_managed", *sys.argv[1:]]
+        if command in ("start", "install"):
+            if STATE.exists() and PYTHON.is_file():
+                running = subprocess.run([*app, "_running"])
+                if running.returncode == 0:
+                    if command == "start":
+                        return subprocess.call(dispatch)
+                    raise RuntimeError("Перед установкой выполните fruitlens.cmd stop.")
+                if running.returncode != 3:
+                    running.check_returncode()
+            if not PYTHON.is_file() or subprocess.call([*app, "_prepared"]) != 0:
+                install_environment()
+            if command == "install":
+                return subprocess.call([*app, "_prepare_model"])
+        elif not PYTHON.is_file() and not STATE.exists():
+            print(f"FruitLens не запущен. Журнал: {LOG}")
+            return 0
+        return subprocess.call(dispatch)
+
+
 def main():
     os.chdir(ROOT)
     if len(sys.argv) == 4 and sys.argv[1] == "_serve":
         serve(int(sys.argv[2]), sys.argv[3])
         return 0
 
+    if sys.argv[1:] == ["_running"]:
+        from filelock import Timeout
+        try:
+            with server_lock():
+                return 3
+        except Timeout:
+            return 0
     if sys.argv[1:] == ["_prepared"]:
         return 0 if prepared() else 1
     if sys.argv[1:] == ["_prepare_model"]:
@@ -366,15 +413,20 @@ def main():
     commands.add_parser("test", help="установить тестовые зависимости и запустить pytest")
     commands.add_parser("test-e2e", help="запустить Playwright с установленным браузером")
     commands.add_parser("clear_bd", help="очистить снимки, записи и цели")
+    managed = sys.argv[1:2] == ["_managed"]
+    if managed:
+        del sys.argv[1]
     args = parser.parse_args()
+    if args.command == "start" and args.port is not None and not 1 <= args.port <= 65535:
+        parser.error("--port должен быть числом от 1 до 65535")
+    if os.name == "nt" and not managed and args.command in ("start", "install", "status", "stop"):
+        return windows_command(args.command)
     if args.command == "install":
         if sys.platform.startswith("linux"):
             return subprocess.call([ROOT / "fruitlens", "install"])
         install_environment()
         subprocess.run([PYTHON, "-m", "scripts.app", "_prepare_model"], check=True)
         return 0
-    if args.command == "start" and args.port is not None and not 1 <= args.port <= 65535:
-        parser.error("--port должен быть числом от 1 до 65535")
     if Path(sys.prefix).resolve() != ENV.resolve():
         if not PYTHON.is_file():
             if args.command == "stop" and not STATE.exists():

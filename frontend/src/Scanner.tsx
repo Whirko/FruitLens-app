@@ -87,47 +87,42 @@ export function SceneView({ scene }: { scene: Scene }) {
             })}
         </div>
       </div>
-      {scene.detections.length > 0 && (
-        <div className="scene-objects">
-          <div className="objects-head">
-            <div>
-              <h3>
-                На снимке <span>· {scene.detections.length} шт.</span>
-              </h3>
-              {scene.detections.length > 1 && (
-                <small>
-                  {classes
-                    .filter((c) => scene.counts[c] > 0)
-                    .map((c) => fruitNames[c] + ' × ' + scene.counts[c])
-                    .join(' · ')}
-                </small>
-              )}
-            </div>
-            <span>Уверенность</span>
+      <div className="scene-objects">
+        <div className="objects-head">
+          <div>
+            <h3>
+              На снимке <span>· {scene.detections.length} шт.</span>
+            </h3>
+            <small>
+              {classes
+                .map((c) => fruitNames[c] + ' × ' + scene.counts[c])
+                .join(' · ')}
+            </small>
           </div>
-          <ul className="object-list" ref={list}>
-            {scene.detections.map((d, i) => (
-              <li key={i}>
-                <button
-                  className={'object-row ink-' + d.class_name}
-                  aria-label={'Выделить объект ' + (i + 1) + ', ' + fruitNames[d.class_name]}
-                  aria-pressed={selected === i}
-                  onClick={() => select(i)}
-                >
-                  <span className="object-number">{i + 1}</span>
-                  <strong>{fruitNames[d.class_name]}</strong>
-                  <span className="confidence">
-                    <i aria-hidden="true">
-                      <b style={{ width: d.confidence * 100 + '%' }} />
-                    </i>
-                    {fmt(Number((d.confidence * 100).toFixed(1)))}%
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {scene.detections.length > 0 && <span>Уверенность</span>}
         </div>
-      )}
+        <ul className="object-list" ref={list}>
+          {scene.detections.map((d, i) => (
+            <li key={i}>
+              <button
+                className={'object-row ink-' + d.class_name}
+                aria-label={'Выделить объект ' + (i + 1) + ', ' + fruitNames[d.class_name]}
+                aria-pressed={selected === i}
+                onClick={() => select(i)}
+              >
+                <span className="object-number">{i + 1}</span>
+                <strong>{fruitNames[d.class_name]}</strong>
+                <span className="confidence">
+                  <i aria-hidden="true">
+                    <b style={{ width: d.confidence * 100 + '%' }} />
+                  </i>
+                  {fmt(Number((d.confidence * 100).toFixed(1)))}%
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }

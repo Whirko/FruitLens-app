@@ -71,6 +71,10 @@ case "$command" in
             exit 0
         fi ;;
 esac
+# A live server already owns its environment, including during a source update.
+if [[ $command == start && -x "$py" ]] && ! flock -n runtime/app-server.lock true; then
+    exec "$py" -m scripts.app "$@"
+fi
 if [[ $prepare == true ]] && { ! supports_app_python || ! "$py" -m scripts.app _prepared; }; then
     echo "Подготовка FruitLens. Журнал: $log"
     # Match the Linux filelock lease used by _serve, including legacy launches.
