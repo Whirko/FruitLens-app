@@ -1,5 +1,38 @@
-šGb­Æ§‹\­æ­yØ«yËh¯/á¢g¿z
-+ıÆœ…ïè†l³²^iÚ'—'â•ë2²×¦®gz-­é¨½ïá¢g¿z
-+ÿ7(š—nš—ŞvŠÚ±æ¹õšv‰åÉø¥zÌ¬µéš[\ÜÈYš[™PÛÛ™šYÈHœ›ÛH	Ğ^]ÜšYÚİ\İ	Âš[\Ü]œ›ÛH	Û›ÙNœ]	Â‚˜ÛÛœİ]ÛˆBˆ›ØÙ\ÜË™[‹‘”•RUS”×ÔUÓˆˆ]œ™\ÛÛ™J	Ë‹‰Ë	Ë™[‹X\	Ë›ØÙ\ÜËœ]›Ü›HOOH	İÚ[ŒÌ‰ÈÈ	ÔØÜš\ËÜ]Û‹™^IÈˆ	Øš[‹Ü]Û‰ÊB™^ÜY˜][Yš[™PÛÛ™šYÊÂˆ\İ\ˆ	Ë‹İ\İÉËˆÛÜšÙ\œÎˆKˆ[Y[İ]ˆLˆ^XİˆÈ[Y[İ]ˆLŒKˆ™\Ü\ˆ	Û\İ	Ëˆ\ÙNˆÂˆ˜\ÙUT“ˆ	Ú‹ËÌLËŒŒŒNŒNÍŒIËˆØØ[Nˆ	ÜKT•IËˆ˜XÙNˆ	Ü™]Z[‹[Û‹Y˜Z[\™IËˆ][˜ÚÜ[ÛœÎˆÈ^Xİ]X›T]ˆ›ØÙ\ÜË™[‹‘”•RUS”×ĞÒ“ÓRUSH[™Yš[™YKˆKˆÙX”Ù\™\ˆÂˆÛÛ[X[™ˆ	È‰È
-È]Ûˆ
-È	Èˆ\İËÜÙ\™\‹œIËˆ\›ˆ	Ú‹ËÌLËŒŒŒNŒNÍŒKØ\KÚX[	Ëˆ™]\ÙQ^\İ[™ÔÙ\™\ˆ˜[ÙKˆÜ˜XÙY[Ú]İÛˆÈÚYÛ˜[ˆ	ÔÒQÕT“IË[Y[İ]ˆLKˆ[Y[İ]ˆŒˆKˆ›Ú™XİÎˆÂˆÈ˜[YNˆ	Ù\ÚİÜ	Ë\ÙNˆÈšY]ÜÜˆÈÚYˆMZYÚˆMHHKˆÂˆ˜[YNˆ	Û[Øš[IËˆ\ÙNˆÂˆšY]ÜÜˆÈÚYˆÎLZYÚˆKˆ\Ó[Øš[NˆYKˆ\ÕİXÚˆYKˆ]šXÙTØØ[Q˜XİÜˆKˆKˆKˆKŸJB
+import { defineConfig } from '@playwright/test'
+import path from 'node:path'
+
+const python =
+  process.env.FRUITLENS_PYTHON ||
+  path.resolve('..', '.venv-app', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
+export default defineConfig({
+  testDir: './tests',
+  workers: 1,
+  timeout: 90000,
+  expect: { timeout: 12000 },
+  reporter: 'list',
+  use: {
+    baseURL: 'http://127.0.0.1:18761',
+    locale: 'ru-RU',
+    trace: 'retain-on-failure',
+    launchOptions: { executablePath: process.env.FRUITLENS_CHROMIUM || undefined },
+  },
+  webServer: {
+    command: '"' + python + '" tests/server.py',
+    url: 'http://127.0.0.1:18761/api/health',
+    reuseExistingServer: false,
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+    timeout: 60000,
+  },
+  projects: [
+    { name: 'desktop', use: { viewport: { width: 1440, height: 940 } } },
+    {
+      name: 'mobile',
+      use: {
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 1,
+      },
+    },
+  ],
+})

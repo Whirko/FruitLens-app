@@ -1,42 +1,82 @@
-šGb­Æ§‹\­æ­yØ«yËh¯/á¢g¿z
-+ıÆœ…ïè†l³²^iÚ'—'â•ë2²×¦®gz-­é¨½ïá¢g¿z
-+ÿ7(š—nš—ŞvŠÚ±æ¹õšv‰åÉø¥zÌ¬µéˆˆˆ“ØØ[\İ[HÚ[ÎÈ\XØ][Ûˆ]H\È™]™\ˆ\ÙYHH\İ›ØÙ\ÜÙ\Ëˆˆˆ‚™œ›ÛH[\ÜX‹›Y]Y]H[\ÜXÚØYÙS›İ›İ[™\œ›Ü‹™\œÚ[Û‚š[\ÜÜÂ™œ›ÛH]Xˆ[\Ü]š[\ÜÚ][š[\ÜİXœ›ØÙ\ÜÂš[\ÜŞ\Âš[\Ü[\š[B‚™œ›ÛHØÜš\Ë˜\[\ÜS•‹UÓ‹“ÓÕ‚‚™Yˆ[œİ[İ\İÙ\[™[˜ÚY\Ê
-N‚ˆYˆ]
-Ş\Ëœ™Yš^
-Kœ™\ÛÛ™J
-HOHS•‹œ™\ÛÛ™J
-N‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´(´-t`t`´/´,´bô-H4-ô,4,´.4`t.4/4/´`t`´.4`ô`t`´,4/t,4,´.ô.4,´,4c´`´`tcÈ4`´/´.ôc4.´/ˆ4,ˆ™[‹X\ˆŠBˆœ›ÛHXÚØYÚ[™Ëœ™\]Z\™[Y[È[\Ü™\]Z\™[Y[ˆ™\]Z\™[Y[ÈH“ÓÕÈ\İËÜ™\]Z\™[Y[Ë‚ˆ™XYHHYBˆ›Üˆ[™H[ˆ™\]Z\™[Y[Ëœ™XYİ^
+"""Local test entry points; application data is never used by the test processes."""
+from importlib.metadata import PackageNotFoundError, version
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
 
-KœÜ][™\Ê
-N‚ˆYˆ›İ[™Kœİš\
+from scripts.app import ENV, PYTHON, ROOT
 
-HÜˆ[™Kœİ\İÚ]
-ˆÈŠN‚ˆÛÛ[YBˆ™\HH™\]Z\™[Y[
-[™JBˆN‚ˆ™XYH	H™\œÚ[ÛŠ™\K›˜[YJH[ˆ™\KœÜXÚYšY\‚ˆ^Ù\XÚØYÙS›İ›İ[™\œ›Ü‚ˆ™XYHH˜[ÙBˆYˆ›İ™XYN‚ˆİXœ›ØÙ\ÜËœ[ŠÔUÓ‹‹[H‹œ\‹š[œİ[‹‹\ˆ‹™\]Z\™[Y[Ëˆ‹XÈ‹“ÓÕÈ˜ÛÛœİ˜Z[Ë—KİÙT“ÓÕÚXÚÏUYJBˆİXœ›ØÙ\ÜËœ[ŠÔUÓ‹‹[H‹œ\‹˜ÚXÚÈ—KİÙT“ÓÕÚXÚÏUYJB‚‚™Yˆ[—İ\İÊÛÛ[X[™
-N‚ˆ[œİ[İ\İÙ\[™[˜ÚY\Ê
-Bˆ[ˆHXİ
-ÜË™[š\›ÛŠBˆ[‹œÜ
-”UÓ”U‹›Û™JBˆ[‹œÜ
-‘”•RUS”×ĞT‹›Û™JBˆ[‹œÜ
-”UTÕĞQÔÈ‹›Û™JBˆ[–È”UÓ““ÕTÑT”ÒUH—HHŒH‚ˆ[–È”UÓ‘Ó•Ô’UP–UPÓÑH—HHŒH‚ˆ[–È”UTÕÑTĞP“WÔQÒS—ĞUUÓĞQ—HHŒH‚ˆ[–È“ÓTÓ•SWÕ‘PQÈ—HHŒˆ‚ˆÈÙY\\İš[\È[™ØXÚ\È[œÚYH\ÈÚXÚÛİ][™\ˆ[ˆYÛ›Ü™Y\™XİÜK‚ˆØXÚHH“ÓÕÈ‹˜ØXÚH‚ˆØXÚK›ZÙ\Š^\İÛÚÏUYJBˆÚ][\š[K•[\Ü˜\Q\™XİÜJ™Yš^H\İËH‹\XØXÚJH\È\™XİÜN‚ˆÛÜšÈH]
-\™XİÜJBˆ[‹\]J”•RUS”×ÑUWÑT\İŠÛÜšÈÈ™ˆŠKTTY\™XİÜKˆSTY\™XİÜKTY\™XİÜKTÓÓ‘’QÑT\İŠÛÜšÈÈ›X]İXˆŠKˆSÓ×ĞÓÓ‘’Q×ÑT\İŠÛÜšÈÈ[˜[]XÜÈŠJBˆYˆÛÛ[X[™OH\İ‚ˆ\™ÜÈHÜİŠUÓŠK‹[H‹œ]\İ‹‹\H‹‹\˜H‹‹\‹››Î˜ØXÚ\›İšY\ˆ‹\İÈ—Bˆ[ÙN‚ˆ›ÙWØš[ˆH“ÓÕÈ‹›ØØ[Ü[[Y\ËÛ›ÙK]ŒŒ‹ŒŒËK[[^^Øš[ˆ‚ˆ[–È”U—HHİŠ›ÙWØš[ŠH
-ÈÜËœ]Ù\
-È[‹™Ù]
-”U‹ˆŠBˆ›ÙHHÚ][ÚXÚ
-››ÙH‹]Y[–È”U—JBˆ^]ÜšYÚH“ÓÕÈ™œ›Û[™Û›ÙWÛ[Ù[\ËĞ^]ÜšYÚİ\İØÛKšœÈ‚ˆYˆ›İ›ÙHÜˆ›İ^]ÜšYÚš\×Ùš[J
-N‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ”^]ÜšYÚ4/t-H4`ô`t`´,4/t/´,´.ô-t/Kˆ4$´bô/ô/´.ô/t.4`´-H‹ÙœZ][œÈ[œİ[ˆŠBˆœ›İÜÙ\—ØØXÚHH“ÓÕÈ‹˜ØXÚKÛ\Ë\^]ÜšYÚ‚ˆYˆœ›İÜÙ\—ØØXÚKš\×Ù\Š
-H[™”VUÔ’QÒĞ”“ÕÔÑT”×ÔUˆ›İ[ˆ[‚ˆ[–È”VUÔ’QÒĞ”“ÕÔÑT”×ÔU—HHİŠœ›İÜÙ\—ØØXÚJBˆÈ™\ÛÛ™HH[œİ[Y^]ÜšYÚœ›İÜÙ\ˆÚ]İ]İÛ›ØY[™È[][™Ë‚ˆ›Ø™HHİXœ›ØÙ\ÜËœ[ŠÛ›ÙK‹KZ[œ]]\O[[Ù[H‹‹YH‹ˆ	Ú[\ÜÈÚ›ÛZ][HHœ›ÛH^]ÜšYÚİ\İÈÛÛœÛÛK›ÙÊÚ›ÛZ][K™^Xİ]X›T]
 
-JI×KˆİÙT“ÓÕÈ™œ›Û[™‹[Y[‹Ø\\™WÛİ]]UYK^UYKÚXÚÏUYJBˆœ›İÜÙ\ˆH]
-[‹™Ù]
-‘”•RUS”×ĞÒ“ÓRUSHŠHÜˆ›Ø™Kœİİ]œİš\
+def install_test_dependencies():
+    if Path(sys.prefix).resolve() != ENV.resolve():
+        raise RuntimeError("Ğ¢ĞµÑÑ‚Ğ¾Ğ²Ñ‹Ğµ Ğ·Ğ°Ğ²Ğ¸ÑĞ¸Ğ¼Ğ¾ÑÑ‚Ğ¸ ÑƒÑÑ‚Ğ°Ğ½Ğ°Ğ²Ğ»Ğ¸Ğ²Ğ°ÑÑ‚ÑÑ Ñ‚Ğ¾Ğ»ÑŒĞºĞ¾ Ğ² .venv-app.")
+    from packaging.requirements import Requirement
+    requirements = ROOT / "tests/requirements.txt"
+    ready = True
+    for line in requirements.read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        req = Requirement(line)
+        try:
+            ready &= version(req.name) in req.specifier
+        except PackageNotFoundError:
+            ready = False
+    if not ready:
+        subprocess.run([PYTHON, "-m", "pip", "install", "-r", requirements,
+                        "-c", ROOT / "constraints.txt"], cwd=ROOT, check=True)
+    subprocess.run([PYTHON, "-m", "pip", "check"], cwd=ROOT, check=True)
 
-JK™^[™\Ù\Š
-Kœ™\ÛÛ™J
-BˆYˆ›İœ›İÜÙ\‹š\×Ùš[J
-N‚ˆ˜Z\ÙH[[YQ\œ›ÜŠ´$t`4,4`ô-ô-t`^]ÜšYÚ4-tbtdH4/t-H4`ô`t`´,4/t/´,´.ô-t/Kˆ4%4.ôcÈ4.ô/´.´,4.ôc4/t/´.H4`ô`t`´,4/t/´,´.´.ˆ‚ˆ	ÔUH‰ÑË›ØØ[Ü[[Y\ËÛ›ÙK]ŒŒ‹ŒŒËK[[^^Øš[‰Uˆ	Âˆ	ÔVUÔ’QÒĞ”“ÕÔÑT”×ÔUH‰ÑË˜ØXÚKÛ\Ë\^]ÜšYÚˆ	Âˆ	Ùœ›Û[™Û›ÙWÛ[Ù[\ËË˜š[‹Ü^]ÜšYÚ[œİ[Ú›ÛZ][Kˆ	Âˆ´&ô.4,t/ˆ4-ô,4-4,4.t`´-H”•RUS”×ĞÒ“ÓRUSH8 %4/ô`ô`´c4.ˆ4`t`ôbt-t`t`´,´`ôc´bt-t/4`ÈÚ›ÛZ][KˆŠBˆ[–È‘”•RUS”×ĞÒ“ÓRUSH—HHİŠœ›İÜÙ\ŠBˆ[–È‘”•RUS”×ÔUÓˆ—HHİŠUÓŠBˆ\™ÜÈHÛ›ÙKİŠ^]ÜšYÚ
-K\İ‹‹K[İ]]‹İŠØXÚHÈœ^]ÜšYÚ\™\İ[ÈŠWBˆš[
-ˆØÛÛ[X[™Nˆ]ÛˆÔUÓŸNÈ4,´`4-t/4-t/t/t,4cÈÔS]NÈ4/ô/´.ô/tbô.H4/t,4,t/´`4`´-t`t`´/´,‹ˆ‹›\ÚUYJBˆ™\İ[HİXœ›ØÙ\ÜËœ[Š\™ÜËİÙT“ÓÕYˆÛÛ[X[™OH\İˆ[ÙH“ÓÕÈ™œ›Û[™‹[Y[ŠBˆš[
-ˆØÛÛ[X[™NˆÉô`ô`t/ô-tb4/t/‰ÈYˆ™\İ[œ™]\›˜ÛÙHOH[ÙH	ô/´b4.4,t.´,	ßH
-4.´/´-Ü™\İ[œ™]\›˜ÛÙ_JKˆ‹›\ÚUYJBˆYˆÛÛ[X[™OH\İYL™Hˆ[™™\İ[œ™]\›˜ÛÙN‚ˆš[
-ˆ´'´`´aôdt`´bÈ^]ÜšYÚˆØØXÚHÈ	Ü^]ÜšYÚ\™\İ[ÉßH‹›\ÚUYJBˆ™]\›ˆ™\İ[œ™]\›˜ÛÙB
+
+def run_tests(command):
+    install_test_dependencies()
+    env = dict(os.environ)
+    env.pop("PYTHONPATH", None)
+    env.pop("FRUITLENS_APP", None)
+    env.pop("PYTEST_ADDOPTS", None)
+    env["PYTHONNOUSERSITE"] = "1"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+    env["OMP_NUM_THREADS"] = "2"
+    # Keep test files and caches inside this checkout, under an ignored directory.
+    cache = ROOT / ".cache"
+    cache.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="tests-", dir=cache) as directory:
+        work = Path(directory)
+        env.update(FRUITLENS_DATA_DIR=str(work / "db"), TMPDIR=directory,
+                   TEMP=directory, TMP=directory, MPLCONFIGDIR=str(work / "matplotlib"),
+                   YOLO_CONFIG_DIR=str(work / "ultralytics"))
+        if command == "test":
+            args = [str(PYTHON), "-m", "pytest", "-q", "-ra", "-p", "no:cacheprovider", "tests"]
+        else:
+            node_bin = ROOT / ".local/runtimes/node-v22.23.5-linux-x64/bin"
+            env["PATH"] = str(node_bin) + os.pathsep + env.get("PATH", "")
+            node = shutil.which("node", path=env["PATH"])
+            playwright = ROOT / "frontend/node_modules/@playwright/test/cli.js"
+            if not node or not playwright.is_file():
+                raise RuntimeError("Playwright Ğ½Ğµ ÑƒÑÑ‚Ğ°Ğ½Ğ¾Ğ²Ğ»ĞµĞ½. Ğ’Ñ‹Ğ¿Ğ¾Ğ»Ğ½Ğ¸Ñ‚Ğµ ./fruitlens install.")
+            browser_cache = ROOT / ".cache/ms-playwright"
+            if browser_cache.is_dir() and "PLAYWRIGHT_BROWSERS_PATH" not in env:
+                env["PLAYWRIGHT_BROWSERS_PATH"] = str(browser_cache)
+            # Resolve the installed Playwright browser without downloading anything.
+            probe = subprocess.run([node, "--input-type=module", "-e",
+                'import { chromium } from "@playwright/test"; console.log(chromium.executablePath())'],
+                cwd=ROOT / "frontend", env=env, capture_output=True, text=True, check=True)
+            browser = Path(env.get("FRUITLENS_CHROMIUM") or probe.stdout.strip()).expanduser().resolve()
+            if not browser.is_file():
+                raise RuntimeError("Ğ‘Ñ€Ğ°ÑƒĞ·ĞµÑ€ Playwright ĞµÑ‰Ñ‘ Ğ½Ğµ ÑƒÑÑ‚Ğ°Ğ½Ğ¾Ğ²Ğ»ĞµĞ½. Ğ”Ğ»Ñ Ğ»Ğ¾ĞºĞ°Ğ»ÑŒĞ½Ğ¾Ğ¹ ÑƒÑÑ‚Ğ°Ğ½Ğ¾Ğ²ĞºĞ¸: "
+                    'PATH="$PWD/.local/runtimes/node-v22.23.5-linux-x64/bin:$PATH" '
+                    'PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/ms-playwright" '
+                    'frontend/node_modules/.bin/playwright install chromium. '
+                    "Ğ›Ğ¸Ğ±Ğ¾ Ğ·Ğ°Ğ´Ğ°Ğ¹Ñ‚Ğµ FRUITLENS_CHROMIUM â€” Ğ¿ÑƒÑ‚ÑŒ Ğº ÑÑƒÑ‰ĞµÑÑ‚Ğ²ÑƒÑÑ‰ĞµĞ¼Ñƒ Chromium.")
+            env["FRUITLENS_CHROMIUM"] = str(browser)
+            env["FRUITLENS_PYTHON"] = str(PYTHON)
+            args = [node, str(playwright), "test", "--output", str(cache / "playwright-results")]
+        print(f"{command}: Python {PYTHON}; Ğ²Ñ€ĞµĞ¼ĞµĞ½Ğ½Ğ°Ñ SQLite; Ğ¿Ğ¾Ğ»Ğ½Ñ‹Ğ¹ Ğ½Ğ°Ğ±Ğ¾Ñ€ Ñ‚ĞµÑÑ‚Ğ¾Ğ².", flush=True)
+        result = subprocess.run(args, cwd=ROOT if command == "test" else ROOT / "frontend", env=env)
+        print(f"{command}: {'ÑƒÑĞ¿ĞµÑˆĞ½Ğ¾' if result.returncode == 0 else 'Ğ¾ÑˆĞ¸Ğ±ĞºĞ°'} (ĞºĞ¾Ğ´ {result.returncode}).", flush=True)
+        if command == "test-e2e" and result.returncode:
+            print(f"ĞÑ‚Ñ‡Ñ‘Ñ‚Ñ‹ Playwright: {cache / 'playwright-results'}", flush=True)
+        return result.returncode

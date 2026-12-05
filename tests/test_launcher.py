@@ -1,72 +1,92 @@
-šGb­Æ§‹\­æ­yØ«yËh¯/á¢g¿z
-+ıÆœ…ïè†l³²^iÚ'—'â•ë2²×¦®gz-­é¨½ïá¢g¿z
-+ÿ7(š—nš—ŞvŠÚ±æ¹õšv‰åÉø¥zÌ¬µéˆˆˆ”™YÜ™\ÜÚ[ÛˆÚXÚÜÈ›ÜˆÙ™›[™Hİ\\Û[œİ[][ÛœÈ[™İ[HÙ\™\ˆ™XÛÜ™Ëˆˆˆ‚š[\ÜœÛÛ‚™œ›ÛH\\È[\ÜÚ[\S˜[Y\ÜXÙB‚š[\Ü]\İ‚™œ›ÛHØÜš\È[\Ü\‚‚™Yˆ\İÜ™\\™YØYÜ×ÛÛØZ[Ø[™Ù]Xİ×Ú[\œ\[ÛŠ\Ü][ÛšÙ^\]Ú
-N‚ˆœ›Û[™H\Ü]È™œ›Û[™‚ˆ\ÜÙ]ÈHœ›Û[™È™\İØ\ÜÙ]È‚ˆ\ÜÙ]Ë›ZÙ\Š\™[ÏUYJBˆ
-\ÜÙ]ÈÈ˜\šœÈŠKÜš]Wİ^
-›ÚÈŠBˆ
-œ›Û[™È™\İÚ[™^š[ŠKÜš]Wİ^
-	ÏØÜš\Ü˜ÏH‹Ø\ÜÙ]ËØ\šœÈÜØÜš\‰ÊBˆ
-\Ü]È˜˜XÚÙ[™ŠK›ZÙ\Š
-Bˆ
-\Ü]È˜˜XÚÙ[™Ü™\]Z\™[Y[ËŠKÜš]Wİ^
-ˆŠBˆ
-\Ü]Èœ™\]Z\™[Y[ËŠKÜš]Wİ^
-ˆŠBˆ
-\Ü]È\İÈŠK›ZÙ\Š
-Bˆ
-\Ü]È\İËÜ™\]Z\™[Y[ËŠKÜš]Wİ^
-ˆŠBˆİ[\H\Ü]Èœ™XYH‚ˆ[œİ[[™ÈH\Ü]Èš[œİ[[™È‚ˆ[ÛšÙ^\]ÚœÙ]]Š\”“ÓÕ‹\Ü]
-Bˆ[ÛšÙ^\]ÚœÙ]]Š\”ÕST‹İ[\
-Bˆ[ÛšÙ^\]ÚœÙ]]Š\’S”ÕSS‘È‹[œİ[[™ÊBˆ[ÛšÙ^\]ÚœÙ]]Š\š[œİ[Ùš[™Ù\œš[‹[X™Nˆ˜İ\œ™[ŠBˆ[ÛšÙ^\]ÚœÙ]]Š\œİXœ›ØÙ\ÜËœ[ˆ‹[X™H
-˜K
-ŠšÎˆÚ[\S˜[Y\ÜXÙJ™]\›˜ÛÙOL
-JBˆ\ÜÙ\\œ™\\™Y
+"""Regression checks for offline startup, old installations and stale server records."""
+import json
+from types import SimpleNamespace
 
-H[™İ[\œ™XYİ^
+import pytest
 
-HOH˜İ\œ™[‚ˆ[œİ[[™ËİXÚ
+from scripts import app
 
-Bˆ\ÜÙ\›İ\œ™\\™Y
 
-Bˆ[œİ[[™Ë[›[šÊ
-Bˆİ[\Üš]Wİ^
-›ÛŠBˆ\ÜÙ\›İ\œ™\\™Y
+def test_prepared_adopts_old_build_and_detects_interruption(tmp_path, monkeypatch):
+    frontend = tmp_path / "frontend"
+    assets = frontend / "dist/assets"
+    assets.mkdir(parents=True)
+    (assets / "app.js").write_text("ok")
+    (frontend / "dist/index.html").write_text('<script src="/assets/app.js"></script>')
+    (tmp_path / "backend").mkdir()
+    (tmp_path / "backend/requirements.txt").write_text("")
+    (tmp_path / "requirements.txt").write_text("")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests/requirements.txt").write_text("")
+    stamp = tmp_path / "ready"
+    installing = tmp_path / "installing"
+    monkeypatch.setattr(app, "ROOT", tmp_path)
+    monkeypatch.setattr(app, "STAMP", stamp)
+    monkeypatch.setattr(app, "INSTALLING", installing)
+    monkeypatch.setattr(app, "install_fingerprint", lambda: "current")
+    monkeypatch.setattr(app.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0))
+    assert app.prepared() and stamp.read_text() == "current"
+    installing.touch()
+    assert not app.prepared()
+    installing.unlink()
+    stamp.write_text("old")
+    assert not app.prepared()
+    stamp.write_text("current")
+    (assets / "app.js").unlink()
+    assert not app.prepared()
 
-Bˆİ[\Üš]Wİ^
-˜İ\œ™[ŠBˆ
-\ÜÙ]ÈÈ˜\šœÈŠK[›[šÊ
-Bˆ\ÜÙ\›İ\œ™\\™Y
 
-B‚‚™Yˆ\İÜİ[WÜ™XÛÜ™ÚYÛ›Ü™\×Ü™XYWİÚÙ[—Ø[™Ù›Ü™ZYÛ—ØY™\ÜÊ\Ü][ÛšÙ^\]ÚØ\Ş\ÊN‚ˆ›Üˆ˜[YH[ˆ
-”•S•SQH‹”‘PQH‹”ÕUH‹“ÑÈŠN‚ˆ]HÙ]]Š\˜[YJBˆ[ÛšÙ^\]ÚœÙ]]Š\˜[YK\Ü]Yˆ˜[YHOH”•S•SQHˆ[ÙH\Ü]È]›˜[YJBˆ\”‘PQKÜš]Wİ^
-œİ[HŠBˆ\”ÕUKÜš]Wİ^
-œÛÛ‹™[\ÊÈœÜˆÚÙ[ˆˆœİ[HŸJJBˆ[ÛšÙ^\]ÚœÙ]]Š\ÙZYÚ×Ü™XYH‹[X™HÜˆ]\İ™˜Z[
-˜ÛÛXİY[›İ\ˆ\İ[™\ˆŠJBˆ\œİ]\Ê
-BˆY\ÜØYÙHHØ\Ş\Ëœ™XYİ]\œŠ
-K›İ]ˆ\ÜÙ\´/ô`4-t-4bô-4`ôbt-t,ô/ˆ4-ô,4/ô`ô`t.´,ˆ[ˆY\ÜØYÙH[™İŠ\“ÑÊH[ˆY\ÜØYÙBˆ\ÜÙ\š‹ËÈˆ›İ[ˆY\ÜØYÙBˆ\œİÜ
+def test_stale_record_ignores_ready_token_and_foreign_address(tmp_path, monkeypatch, capsys):
+    for name in ("RUNTIME", "READY", "STATE", "LOG"):
+        path = getattr(app, name)
+        monkeypatch.setattr(app, name, tmp_path if name == "RUNTIME" else tmp_path / path.name)
+    app.READY.write_text("stale")
+    app.STATE.write_text(json.dumps({"port": 8000, "token": "stale"}))
+    monkeypatch.setattr(app, "weights_ready", lambda port: pytest.fail("contacted another listener"))
+    app.status()
+    message = capsys.readouterr().out
+    assert "Ğ¿Ñ€ĞµĞ´Ñ‹Ğ´ÑƒÑ‰ĞµĞ³Ğ¾ Ğ·Ğ°Ğ¿ÑƒÑĞºĞ°" in message and str(app.LOG) in message
+    assert "http://" not in message
+    app.stop()
+    assert not app.STATE.exists()
 
-Bˆ\ÜÙ\›İ\”ÕUK™^\İÊ
-B‚‚™Yˆ\İÛØØİ\YYÜÜÚ\×ÜİšXİÙ^Ù\Ù›Ü—ÙY˜][Üİ\
 
-N‚ˆÚ]\œÙ\š[™×ÜÛØÚÙ]
-
-H\Èİ\‚ˆÜHİ\‹™Ù]ÛØÚÛ˜[YJ
-VÌWBˆÚ]]\İœ˜Z\Ù\Ê[[YQ\œ›Ü‹X]ÚH´'t-H4`ô-4,4.ô/´`tc4-ô,4/tcô`´cŠN‚ˆ\œÙ\š[™×ÜÛØÚÙ]
-Ü
-BˆÚ]\œÙ\š[™×ÜÛØÚÙ]
-Ü[İ×Ù˜[˜XÚÏUYJH\È[\›˜]N‚ˆ\ÜÙ\[\›˜]K™Ù]ÛØÚÛ˜[YJ
-VÌWHOHÜ‚‚™Yˆ\İÜ]\İÜ[›™\—Ú\ÛÛ]\×Ù]X˜\ÙWØ[™Ü™\Ù\™\×Ù˜Z[\™J\Ü][ÛšÙ^\]Ú
-N‚ˆœ›ÛHØÜš\È[\Ü\İ[™Âˆ[ÛšÙ^\]ÚœÙ]]Š\İ[™Ë”“ÓÕ‹\Ü]
-Bˆ[ÛšÙ^\]ÚœÙ]]Š\İ[™Ëš[œİ[İ\İÙ\[™[˜ÚY\È‹[X™Nˆ›Û™JBˆ[ÛšÙ^\]ÚœÙ][Š‘”•RUS”×ÑUWÑTˆ‹‹Û]\İ[›İ]\ÙK]\Ù\‹YˆŠBˆ[ÛšÙ^\]ÚœÙ][Š‘”•RUS”×ĞT‹‹Û]\İ[›İ]\ÙK]˜Z[š[™ÈŠBˆ[ÛšÙ^\]ÚœÙ][Š”UTÕĞQÔÈ‹‹KZYÛ›Ü™O]\İÈŠBˆØ[ÈH×B‚ˆYˆ[Š\™ÜË
-ŠšİØ\™ÜÊN‚ˆØ[Ë˜\[™
+def test_occupied_port_is_strict_except_for_default_start():
+    with app.serving_socket(0) as other:
+        port = other.getsockname()[1]
+        with pytest.raises(RuntimeError, match="ĞĞµ ÑƒĞ´Ğ°Ğ»Ğ¾ÑÑŒ Ğ·Ğ°Ğ½ÑÑ‚ÑŒ"):
+            app.serving_socket(port)
+        with app.serving_socket(port, allow_fallback=True) as alternate:
+            assert alternate.getsockname()[1] != port
 
-\™ÜËİØ\™ÜÊJBˆ\ÜÙ\İØ\™ÜÖÈ˜İÙ—HOH\Ü]ˆ\ÜÙ\İØ\™ÜÖÈ™[ˆ—VÈ‘”•RUS”×ÑUWÑTˆ—Kœİ\İÚ]
-İŠ\Ü]È‹˜ØXÚHŠJBˆ\ÜÙ\‘”•RUS”×ĞTˆ›İ[ˆİØ\™ÜÖÈ™[ˆ—Bˆ\ÜÙ\”UTÕĞQÔÈˆ›İ[ˆİØ\™ÜÖÈ™[ˆ—Bˆ™]\›ˆÚ[\S˜[Y\ÜXÙJ™]\›˜ÛÙOLJB‚ˆ[ÛšÙ^\]ÚœÙ]]Š\İ[™ËœİXœ›ØÙ\ÜËœ[ˆ‹[ŠBˆ\ÜÙ\\İ[™Ëœ[—İ\İÊ\İŠHOHBˆ\ÜÙ\Ø[ÖÌVÌVÎŒ×HOHÜİŠ\”UÓŠK‹[H‹œ]\İ—Bˆ\ÜÙ\Ø[ÖÌVÌVËLWHOH\İÈ‚ˆ\ÜÙ\›İ\İ
 
-\Ü]È‹˜ØXÚHŠKš]\™\Š
-JB‚‚™Yˆ\İİ\İÙ\[™[˜ÚY\×Ü™Y\ÙWÜŞ\İ[WÜ]ÛŠ\Ü][ÛšÙ^\]Ú
-N‚ˆœ›ÛHØÜš\È[\Ü\İ[™Âˆ[ÛšÙ^\]ÚœÙ]]Š\İ[™Ë‘S•ˆ‹\Ü]È‹™[‹X\ŠBˆ[ÛšÙ^\]ÚœÙ]]Š\İ[™ËœİXœ›ØÙ\ÜËœ[ˆ‹[X™H
-˜K
-ŠšÎˆ]\İ™˜Z[
-›]\İ›İ[œİ[ŠJBˆÚ]]\İœ˜Z\Ù\Ê[[YQ\œ›Ü‹X]ÚH´`´/´.ôc4.´/ˆ4,ˆ™[‹X\ŠN‚ˆ\İ[™Ëš[œİ[İ\İÙ\[™[˜ÚY\Ê
-B
+def test_pytest_runner_isolates_database_and_preserves_failure(tmp_path, monkeypatch):
+    from scripts import testing
+    monkeypatch.setattr(testing, "ROOT", tmp_path)
+    monkeypatch.setattr(testing, "install_test_dependencies", lambda: None)
+    monkeypatch.setenv("FRUITLENS_DATA_DIR", "/must-not-use-user-db")
+    monkeypatch.setenv("FRUITLENS_APP", "/must-not-use-training")
+    monkeypatch.setenv("PYTEST_ADDOPTS", "--ignore=tests")
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append((args, kwargs))
+        assert kwargs["cwd"] == tmp_path
+        assert kwargs["env"]["FRUITLENS_DATA_DIR"].startswith(str(tmp_path / ".cache"))
+        assert "FRUITLENS_APP" not in kwargs["env"]
+        assert "PYTEST_ADDOPTS" not in kwargs["env"]
+        return SimpleNamespace(returncode=1)
+
+    monkeypatch.setattr(testing.subprocess, "run", run)
+    assert testing.run_tests("test") == 1
+    assert calls[0][0][:3] == [str(app.PYTHON), "-m", "pytest"]
+    assert calls[0][0][-1] == "tests"
+    assert not list((tmp_path / ".cache").iterdir())
+
+
+def test_test_dependencies_refuse_system_python(tmp_path, monkeypatch):
+    from scripts import testing
+    monkeypatch.setattr(testing, "ENV", tmp_path / ".venv-app")
+    monkeypatch.setattr(testing.subprocess, "run", lambda *a, **k: pytest.fail("must not install"))
+    with pytest.raises(RuntimeError, match="Ñ‚Ğ¾Ğ»ÑŒĞºĞ¾ Ğ² .venv-app"):
+        testing.install_test_dependencies()
